@@ -1,433 +1,322 @@
 ---
-title: "Software Requirements Specification for E-commerce System"
+title: "Software Requirements Specification — E-Commerce System"
 ---
 
 # Software Requirements Specification (SRS)
-## E-Commerce System
+### E-Commerce System — Distributed Architecture Baseline
 
-### Document Control
+> **Version:** 3.1 (Clean Baseline) &nbsp;|&nbsp; **Standard:** ISO/IEC/IEEE 29148:2018 &nbsp;|&nbsp; **Date:** 03-12-2026  
+> **Authors:** Lin Huaqian (`I1GQCU`), Hossain Md Imran (`M07JVN`), Mammadov Yusif (`OFH5KL`)  
+> **Institution:** University of Debrecen — *Advanced Software Architecture Patterns*
 
-| Attribute | Value |
-|---|---|
-| **Document Version** | 3.0 (Baseline Approved) |
-| **Standard Compliance** | ISO/IEC/IEEE 29148:2018 (*Requirements Engineering*) |
-| **Prepared By** | Lin Huaqian, Hossain Md Imran, Mammadov Yusif |
-| **Organization** | University of Debrecen — *Advanced Software Architecture Patterns* |
-| **Last Updated** | 03-12-2026 |
-| **Architecture Baseline** | [ADR-001](./adrs/ADR-001.md) through [ADR-008](./adrs/ADR-008.md) (All Accepted) |
-
-### Revision History
-
-| Version | Date | Author / Phase | Summary of Changes |
-|---:|---|---|---|
-| 1.0 | 15-10-2026 | First Draft | Initial SRS draft for the E-commerce System |
-| 2.0 | 03-12-2026 | Architecture Alignment | Aligned 11 canonical services + API Gateway/BFF, Database-per-Service, CQRS read store, and unified 10-state Order State Machine with ADR-001–ADR-007 |
-| 3.0 | 03-12-2026 | ISO/IEC/IEEE 29148 Upgrade | Added Clickable TOC, MoSCoW Scope Matrix, RBAC Permission Matrix, Structured FR Acceptance Criteria + Distributed Edge-Case FRs (`FR-3.11`, `FR-3.12`, `FR-5.10`, `FR-7.7`), Quality Attribute Scenarios (QAS-1–QAS-6), Verification Matrix, Embedded C4/ERD/State Models, and Requirements Traceability Matrix (RTM) |
+### Quick Navigation
+[1. Introduction](#1-introduction) · [2. System Overview & RBAC](#2-system-overview--rbac) · [3. External Interfaces](#3-external-interfaces) · [4. Functional Requirements](#4-functional-requirements) · [5. Quality Attributes & Business Rules](#5-quality-attributes--business-rules) · [6. Data, Privacy & Verification](#6-data-privacy--verification) · [Appendices (Glossary, Models, TBDs, RTM)](#appendix-a-glossary)
 
 ---
 
-## Table of Contents
+## Revision History
 
-1. [Introduction](#1-introduction)
-2. [Overall Description, Actors & RBAC Matrix](#2-overall-description-actors--rbac-matrix)
-3. [External Interface Requirements](#3-external-interface-requirements)
-4. [System Features & Functional Requirements (with Acceptance Criteria)](#4-system-features--functional-requirements)
-5. [Non-Functional Requirements, Quality Attribute Scenarios & Business Rules](#5-non-functional-requirements-quality-attribute-scenarios--business-rules)
-6. [Data, Legal/Privacy, Backup & Verification Requirements](#6-data-legalprivacy-backup--verification-requirements)
-7. [Appendix A: Glossary](#appendix-a-glossary)
-8. [Appendix B: Embedded Analysis Models (C4, ERD & State Machine)](#appendix-b-embedded-analysis-models)
-9. [Appendix C: To Be Determined (TBD) Tracker](#appendix-c-to-be-determined-tbd-tracker)
-10. [Appendix D: Requirements Traceability Matrix (RTM)](#appendix-d-requirements-traceability-matrix-rtm)
+| Version | Date | Summary |
+|---:|---|---|
+| 1.0 | 15-10-2026 | Initial SRS draft |
+| 2.0 | 03-12-2026 | Aligned 11 microservices, Database-per-Service, CQRS, and 10-state Order Machine with ADR-001–ADR-007 |
+| 3.0 | 03-12-2026 | Upgraded to ISO/IEC/IEEE 29148:2018 (RBAC Matrix, QAS, Verification Plan, ERD, RTM, ADR-008) |
+| 3.1 | 03-12-2026 | Streamlined layout, compact scannable tables, simplified domain ERD, and improved visual clarity |
 
 ---
 
 # 1. Introduction
 
 ## 1.1 Purpose
+This document specifies the functional, non-functional, security, and verification requirements for an **E-Commerce System** following **ISO/IEC/IEEE 29148:2018**. Customers can browse, search, manage carts, apply promotions, pay securely, and track orders; staff can manage products, prices, inventory, orders, immutable audit logs, and operational analytics.
 
-This Software Requirements Specification (SRS) defines the functional, non-functional, security, compliance, and verification requirements for the **E-Commerce System** in accordance with **ISO/IEC/IEEE 29148:2018**.
+## 1.2 Scope & Prioritization (MoSCoW)
 
-The system enables customers to browse and search products with sub-2-second responsiveness, manage shopping carts, apply promotions, place orders, complete secure online payments, and track deliveries. Authorized staff can manage products, base prices, stock levels, promotions, customer orders, immutable audit logs, and operational reports.
+- **Normative Verbs:** **shall** = mandatory; **should** = recommended; **may** = optional.
+- **MoSCoW:** **M** = Must (MVP) · **S** = Should (Phase 1/1.5) · **C** = Could (Phase 2+) · **W** = Won't (Out of Scope).
 
-Architecturally, the system adopts a **Hybrid Microservices + Event-Driven (Mediator & Broker) + CQRS/Multi-Layer Caching** architecture deployed in two pragmatic phases ([ADR-001](./adrs/ADR-001.md)–[ADR-008](./adrs/ADR-008.md); comparative justification in [Architecture Rationale](./docs/architecture-rationale.md)).
-
-## 1.2 Document Conventions & Prioritization (MoSCoW)
-
-- **Requirement Identifiers:** Functional Requirements (**FR**), Non-Functional Requirements (**NFR**), Quality Attribute Scenarios (**QAS**), Business Rules (**BR**), and open items (**TBD**).
-- **Normative Verbs (ISO/IEC/IEEE 29148):** **shall** indicates a mandatory requirement; **should** indicates a recommended requirement; **may** indicates an optional capability.
-- **MoSCoW Priorities:**
-  - **Must (M):** Mandatory for Phase 1 MVP launch.
-  - **Should (S):** Important business capability included in Phase 1/1.5 unless explicitly deferred.
-  - **Could (C):** Desirable enhancement for Phase 2+.
-  - **Won't (W):** Explicitly out of scope for the current release baseline.
-
-## 1.3 Intended Audience
-
-This SRS serves project stakeholders, software architects, backend/frontend engineers, QA/SRE engineers, security reviewers, and academic evaluators.
-
-## 1.4 Product Scope & Release Boundary Matrix
-
-| Scope Category | Included / Excluded Capabilities | Target Release |
-|---|---|---|
-| **In-Scope (Must — Core Commerce)** | Responsive Customer Storefront, Administration Portal, OIDC/JWT Auth + 4-role RBAC, Product Catalog (search, filter, sort, base prices, validated media), Shopping Cart, Price-Snapshot Checkout, Orchestrated Order Saga (10 states), External Payment Provider Integration (signed webhooks + auto-refund), Concurrency-Safe Inventory (TTL reservations), Immutable Audit Logs | **Phase 1 (MVP)** |
-| **In-Scope (Should — Extended Operations)** | Promotions & Coupon Quota Reservation/Rollback, Shipping Carrier Tracking Integration, Asynchronous Email/SMS Notifications, Operational OLAP Reporting Dashboards, Account Recovery | **Phase 1 / 1.5** |
-| **Deferred Backlog (Could)** | Product reviews & ratings, wishlists, personalized ML recommendations, loyalty points (`TBD-15`), multi-currency/multi-language expansion (`TBD-5`), guest checkout (`TBD-14`) | **Phase 2+** |
-| **Explicitly Out-of-Scope (Won't)** | Physical Point-of-Sale (POS) terminals, warehouse barcode/RFID hardware, in-house card processing/PCI Level-1 vaulting, multi-vendor third-party seller marketplace, cryptocurrency payments | **Out of Scope** |
-
-## 1.5 References
-
-| Reference | Description |
+| Release Phase | Included / Excluded Scope |
 |---|---|
-| **ISO/IEC/IEEE 29148:2018** | *Systems and software engineering — Life cycle processes — Requirements engineering* |
-| **ADR-001 through ADR-008** | Accepted Architecture Decision Records in [`./adrs/`](./adrs/ADR-001.md) |
-| **Architecture Rationale** | Pattern trade-offs, Polyglot DBs & Multi-Layer Caching in [`./docs/architecture-rationale.md`](./docs/architecture-rationale.md) |
-| **API & Event Contracts** | Canonical REST endpoints & Kafka topics in [`./docs/api-and-event-contracts.md`](./docs/api-and-event-contracts.md) |
-| **Architecture Diagrams** | C4 Context, C4 Container, EDA, Caching & Saga SVGs/Mermaid in [`./docs/architecture-diagrams.md`](./docs/architecture-diagrams.md) |
-| **External Provider Docs** | Payment, Shipping, and Notification vendor API specifications (`TBD-3`, `TBD-4`, `TBD-11`) |
+| **Phase 1 — MVP (Must)** | Storefront & Admin Portal, OIDC/JWT + 4-role RBAC, Product Catalog (search, filter, base prices, CDN media), Shopping Cart, Price-Snapshot Checkout, Orchestrated Order Saga, External Payment (signed webhooks + auto-refund), Oversell-Proof Inventory, Immutable Audit Logs |
+| **Phase 1.5 — Extended (Should)** | Promotions & Coupon Quota Rollback, Shipping Carrier Tracking, Async Email/SMS Notifications, OLAP BI Reports, Account Recovery |
+| **Phase 2+ — Backlog (Could)** | Reviews, wishlists, recommendations, loyalty points (`TBD-15`), multi-currency (`TBD-5`), guest checkout (`TBD-14`) |
+| **Out of Scope (Won't)** | Physical POS terminals, warehouse barcode hardware, in-house card vaulting, multi-vendor marketplace, crypto payments |
+
+## 1.3 Related Architecture Documents
+
+| Document | Purpose |
+|---|---|
+| [ADR-001](./adrs/ADR-001.md) – [ADR-008](./adrs/ADR-008.md) | Accepted architectural decisions (Microservices, Kafka EDA, Boundaries, Payment, Saga, Security, DB/Cache, Observability) |
+| [Architecture Rationale](./docs/architecture-rationale.md) | Pattern trade-off matrix, Polyglot DB selection, and 4-layer caching strategy |
+| [API & Event Contracts](./docs/api-and-event-contracts.md) | REST JSON envelopes, endpoint catalog, and Kafka topic specifications |
+| [Architecture Diagrams](./docs/architecture-diagrams.md) | Full C4 Context, C4 Container, Hybrid EDA, Caching, and Order Saga diagrams |
 
 ---
 
-# 2. Overall Description, Actors & RBAC Matrix
+# 2. System Overview & RBAC
 
-## 2.1 Product Perspective
+## 2.1 Architecture Context
+The system uses a **Hybrid Microservices + Event-Driven (Mediator & Broker) + CQRS** architecture:
+- **Edge Layer:** Single **API Gateway / BFF** handling TLS 1.3, local JWKS JWT validation, rate limiting, and `Idempotency-Key` enforcement ([ADR-006](./adrs/ADR-006.md)).
+- **11 Logical Services (Database-per-Service):** `User & Auth`, `Product Catalog`, `Shopping Cart`, `Order Management`, `Payment`, `Inventory`, `Promotion`, `Shipping`, `Notification`, `Audit` (WORM), and `Reporting & Analytics` (OLAP) — rolled out in **Phase 1 (4 deployable units, isolated schemas) → Phase 2 (11 services)** ([ADR-001](./adrs/ADR-001.md), [ADR-003](./adrs/ADR-003.md)).
+- **Event & Data Backbone:** **Apache Kafka + Schema Registry** with mandatory Transactional Outbox, **PostgreSQL 16+** (ACID core), **OpenSearch + Redis 7+** (sub-2s CQRS reads), and **OpenTelemetry** observability ([ADR-002](./adrs/ADR-002.md), [ADR-007](./adrs/ADR-007.md), [ADR-008](./adrs/ADR-008.md)).
 
-The E-Commerce System is a distributed web-based platform consisting of:
-- Two client applications: **Customer Storefront** and **Administration Portal**.
-- A single **API Gateway / BFF** edge layer enforcing TLS 1.3, local JWKS JWT verification, coarse RBAC, distributed rate limiting, and `Idempotency-Key` protection ([ADR-006](./adrs/ADR-006.md)).
-- **11 logical business microservices** with strict **Database-per-Service** ownership: `User & Authentication`, `Product Catalog` (with OpenSearch + Redis CQRS read store), `Shopping Cart`, `Order Management` (Saga Orchestrator), `Payment`, `Inventory`, `Promotion`, `Shipping`, `Notification`, `Audit` (WORM), and `Reporting & Analytics` (OLAP) — deployed pragmatically in **Phase 1 (4 coarse-grained units with isolated schemas) → Phase 2 (11 independent services)** ([ADR-001](./adrs/ADR-001.md), [ADR-003](./adrs/ADR-003.md), [ADR-007](./adrs/ADR-007.md)).
-- **Apache Kafka + Schema Registry** for ordered, replayable event streaming via mandatory Transactional Outbox ([ADR-002](./adrs/ADR-002.md)).
-- **OpenTelemetry Observability Stack** for structured logs, metrics, distributed traces, and SLO alerting ([ADR-008](./adrs/ADR-008.md)).
-
-## 2.2 Product Functions Summary
-
-The system shall provide: (1) multi-role identity & RBAC, (2) high-speed catalog browsing/search/filtering, (3) persistent shopping carts, (4) price-locked checkout & Orchestrated Saga order management, (5) isolated external payment processing & late-webhook protection, (6) oversell-proof inventory reservations, (7) coupon validation & rollback, (8) post-confirmation shipment tracking, (9) asynchronous notifications, and (10) separated immutable audit logging & OLAP operational reporting.
-
-## 2.3 User Classes, Use Case Overview & RBAC Permission Matrix
-
-| User Class | Role Claim | Primary Needs & Responsibilities |
-|---|---|---|
-| **Guest Customer** | *(Unauthenticated)* | Browse, search, filter, sort published products; view prices, images, and stock badges; manage temporary guest cart |
-| **Registered Customer** | `CUSTOMER` | Manage own profile, persistent cart, checkout, online payments, order history, cancellation requests, and delivery tracking |
-| **Customer Support Staff** | `SUPPORT` | Look up customer orders, payment status, and shipment tracking within least-privilege read permissions to assist customers |
-| **Administrator** | `ADMIN` | Manage products, categories, base prices, media, stock adjustments, promotions, order overrides/refunds, audit search, and BI reports |
-| **System Operator** | `OPERATOR` | Monitor OpenTelemetry metrics/health/Kafka DLT, manage Canary deployments/backups, and execute audited recovery on `COMPENSATION_REQUIRED` sagas |
-
-### High-Level Actor Use Case Diagram
+## 2.2 Actors & Role-Based Access Control (RBAC)
 
 ```mermaid
 flowchart LR
-    Guest["Guest Customer"] --> UC1["Browse, Search & Filter Catalog"]
-    Guest --> UC2["Manage Guest Cart"]
-    Cust["Registered Customer"] --> UC1
-    Cust --> UC3["Checkout, Pay & Track Own Orders"]
-    Cust --> UC4["Manage Profile & Request Erasure"]
-    Supp["Customer Support"] --> UC5["Inspect Permitted Orders & Shipments"]
-    Admin["Administrator"] --> UC6["Manage Catalog, Prices, Stock & Promos"]
-    Admin --> UC7["Manage Orders, Refunds, Audits & BI Reports"]
-    Ops["System Operator"] --> UC8["Monitor SLOs, Backups & Recover Stuck Sagas"]
+    Guest["Guest"] --> C1["Browse, Search & Guest Cart"]
+    Cust["Customer"] --> C1
+    Cust --> C2["Checkout, Pay & Track Own Orders"]
+    Supp["Support"] --> C3["View Permitted Orders (Read-Only)"]
+    Admin["Admin"] --> C4["Manage Catalog, Stock, Promos, Refunds & Reports"]
+    Ops["Operator"] --> C5["Monitor SLOs, Backups & Recover Stuck Sagas"]
 ```
 
-### Canonical RBAC Permission Matrix
-
-| Capability / Action | Guest | `CUSTOMER` | `SUPPORT` | `ADMIN` | `OPERATOR` |
+| Capability | Guest | Customer | Support | Admin | Operator |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Browse / Search Published Catalog | Allow | Allow | Allow | Allow | Allow |
-| Manage Shopping Cart | Guest Session | Own Cart | Deny | Deny | Deny |
-| Submit Checkout & Pay | Deny *(TBD-14)* | Own Orders | Deny | Deny | Deny |
-| View / Cancel Orders | Deny | **Own Only (IDOR)** | Read-Only (All) | Full (Audited) | Deny *(No PII)* |
-| Create/Edit Products, Base Prices, Promos | Deny | Deny | Deny | Allow (Audited) | Deny |
-| Adjust Inventory Quantities | Deny | Deny | Deny | Allow (Audited) | Deny |
-| Initiate Manual Refund / Void | Deny | Deny | Request Only | Allow (Audited) | Deny |
-| View Immutable Audit Logs | Deny | Deny | Limited | Allow (Read-Only) | Allow (Read-Only) |
-| Edit / Delete Audit Logs (FR-10.7) | **Deny** | **Deny** | **Deny** | **Deny** | **Deny** |
-| View Operational BI / Sales Reports | Deny | Deny | Deny | Allow | Operational Metrics |
-| Replay Kafka DLT / Recover Stuck Sagas | Deny | Deny | Deny | Deny | Allow (Audited) |
+| Browse & Search Catalog | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Manage Shopping Cart | Session | Own | — | — | — |
+| Checkout & Online Payment | *TBD-14* | Own | — | — | — |
+| View / Cancel Orders | — | Own (IDOR) | Read-Only | Full | — |
+| Manage Products, Prices, Stock, Promos | — | — | — | ✅ | — |
+| Issue Manual Refunds | — | — | Request | ✅ | — |
+| Search Audit Logs *(Immutable — No Edit/Delete)* | — | — | Limited | Read | Read |
+| View Sales / BI Reports | — | — | — | ✅ | Metrics |
+| Replay Kafka DLT / Recover Stuck Sagas | — | — | — | — | ✅ |
 
-## 2.4 Operating Environment
-
-Accessible via modern desktop and mobile browsers (Chrome, Firefox, Safari, Edge). Backend services run as stateless OCI containers in private cloud subnets behind multi-AZ load balancers and the API Gateway.
-
-## 2.5 Design and Implementation Constraints
-
-- Customer Storefront shall be mobile-responsive and usable on constrained networks.
-- All protected routes shall enforce API Gateway JWT validation + service-level RBAC/IDOR checks ([ADR-006](./adrs/ADR-006.md)).
-- Raw card verification values (CVV) and primary account numbers (PAN) shall never be stored or logged by internal services ([ADR-004](./adrs/ADR-004.md)).
-- Checkout, stock reservation, coupon quota enforcement, and payment verification shall execute against authoritative PostgreSQL ACID stores (**Never-Cache Zone**, [ADR-007](./adrs/ADR-007.md)).
-- The architecture shall avoid unnecessary initial operational cost via the Phase 1 (4-unit) → Phase 2 (11-service) deployment strategy ([ADR-001](./adrs/ADR-001.md)).
-
-## 2.6 User Documentation
-
-The project should deliver customer storefront guidance, administrator operations guides, OpenAPI 3.1 developer documentation, and SRE operational runbooks (Saga recovery, DLT replay, and PostgreSQL PITR drills).
-
-## 2.7 Assumptions and Dependencies
-
-- **Assumptions:** Customers have modern browsers and internet access; administrators are trained and use MFA; business owners confirm tax, currency, return, and SLA policies prior to production release.
-- **Dependencies:** Managed cloud infrastructure (PostgreSQL, Redis, OpenSearch, S3+CDN, Managed Kafka, KMS), OIDC identity provider (`TBD-8`), external payment gateway (`TBD-3`), shipping carrier API (`TBD-4`), and email/SMS provider (`TBD-11`).
+## 2.3 Key Constraints & Assumptions
+- **Constraints:** Mobile-responsive storefront; zero raw PAN/CVV stored internally; checkout/stock/payment always bypass caches (**Never-Cache Zone**); phased deployment avoids small-team over-engineering.
+- **Assumptions:** Modern web browsers; MFA enabled for staff portals; business stakeholders finalize tax, currency, return, and commercial provider contracts (`TBD-3`–`TBD-6`).
 
 ---
 
-# 3. External Interface Requirements
+# 3. External Interfaces
 
 ## 3.1 User Interfaces
+- **Customer Storefront (`/api/v1/storefront/*`):** Responsive browsing, search, filter, sort, product details (CDN images, base price, discounts, stock badge), cart, itemized checkout, provider-hosted payment, and order tracking.
+- **Administration Portal (`/api/v1/admin/*`, MFA):** Product/category/price/media publishing, audited stock adjustments, promotions, order management, refunds, read-only audit search, and BI dashboards.
 
-The system shall provide two logically isolated web interfaces routed through the **API Gateway / BFF**:
-- **Customer Storefront (`/api/v1/storefront/*`):** Responsive product browsing, search, faceted filtering, sorting, product detail view (description, CDN images, base price, discounts, stock status badge), shopping cart, checkout review (itemized subtotal, discounts, taxes, shipping, final total), provider-hosted payment handoff, order history, and shipment tracking.
-- **Administration Portal (`/api/v1/admin/*`, MFA-protected):** Product/category/base-price/media management, audited inventory adjustments, promotion/coupon lifecycle management, order search/filtering/status overrides, authorized refund initiation, read-only immutable audit log search, and operational BI dashboards.
+## 3.2 Software & Communication Interfaces
 
-## 3.2 Hardware Interfaces
+| Interface | Protocol / Security | Responsibility |
+|---|---|---|
+| **API Gateway / BFF** | HTTPS (TLS 1.3), JWKS JWT | Single external entry, coarse RBAC, Redis rate limit, `Idempotency-Key` |
+| **Internal Microservices** | mTLS + Circuit Breaker | Synchronous internal lookups & payment initiation (never exposed publicly) |
+| **Apache Kafka** | mTLS + Topic ACLs | Partitioned event streaming (`orderId`/`productId`), Schema Registry, Retry & DLT |
+| **Polyglot Data Stores** | Private Subnets + Encryption | PostgreSQL 16+, Redis 7+, OpenSearch, S3+CDN, WORM Audit, ClickHouse OLAP |
+| **Payment & Shipping APIs** | HTTPS + Signed Webhooks | External checkout/refunds & carrier tracking (HMAC + 5-min replay check) |
+| **Observability** | OpenTelemetry | Structured JSON logs (zero PII), distributed traces, RED/USE/Saga metrics |
 
-No specialized hardware interfaces are required. Optional POS or warehouse scanner hardware is explicitly out of scope.
-
-## 3.3 Software Interfaces
-
-| Interface | Purpose & Architectural Owner |
-|---|---|
-| **API Gateway / BFF** | Single external ingress; TLS 1.3, local JWKS JWT check, coarse RBAC, Redis rate limiting, `Idempotency-Key`, correlation IDs ([ADR-006](./adrs/ADR-006.md)) |
-| **User & Authentication Service** | OIDC/OAuth2 sign-in, asymmetric JWT issuance, 4-role RBAC, GDPR KMS key lifecycle ([ADR-006](./adrs/ADR-006.md)) |
-| **Service-Owned Databases** | Polyglot Database-per-Service: PostgreSQL 16+ (core ACID), Redis 7+ (Cart/Cache), WORM Audit store, ClickHouse/OLAP Reporting store ([ADR-007](./adrs/ADR-007.md)) |
-| **Search & Read Store (CQRS)** | OpenSearch/Elasticsearch + Redis read projections delivering `< 2s` catalog browsing without cross-service joins ([ADR-007](./adrs/ADR-007.md)) |
-| **Object Storage & CDN** | Validated product images served via Edge CDN; S3 Object Lock archival for immutable Audit logs ([ADR-007](./adrs/ADR-007.md)) |
-| **Payment Provider API** | Hosted payment initiation, signed server-to-server webhooks, capture/void/refund isolated inside Payment Service ([ADR-004](./adrs/ADR-004.md)) |
-| **Shipping Provider API** | Post-confirmation shipment creation, labels, and carrier status webhooks isolated inside Shipping Service ([ADR-003](./adrs/ADR-003.md)) |
-| **Notification Provider** | Email/SMS delivery and delivery-status tracking isolated inside Notification Service ([ADR-003](./adrs/ADR-003.md)) |
-| **Observability Stack** | OpenTelemetry structured logs, RED/USE/Saga metrics, distributed traces, and SLO alerts ([ADR-008](./adrs/ADR-008.md)) |
-| **Message Broker** | Apache Kafka + Schema Registry (Debezium CDC Outbox, `orderId`/`productId` partitioning, Retry & DLT topics) ([ADR-002](./adrs/ADR-002.md), [ADR-007](./adrs/ADR-007.md)) |
-
-## 3.4 Communications Interfaces
-
-- External traffic shall use **HTTPS (TLS 1.3)**; internal service-to-service and Kafka traffic shall use **mTLS** ([ADR-006](./adrs/ADR-006.md)).
-- Clients shall never connect directly to backend microservices or Apache Kafka.
-- Synchronous internal/external calls shall enforce explicit timeouts, bounded jittered retries (idempotent paths only), **Circuit Breakers**, and **Bulkheads** ([ADR-006](./adrs/ADR-006.md)).
-- External payment and shipping webhooks shall be verified via cryptographic HMAC signature + timestamp replay window (`≤ 5 minutes`).
-- Detailed REST envelopes and Kafka topic contracts are defined in [API & Event Contracts](./docs/api-and-event-contracts.md).
+*(Exact JSON envelopes, endpoints, and Kafka topic schemas are specified in [API & Event Contracts](./docs/api-and-event-contracts.md).)*
 
 ---
 
-# 4. System Features & Functional Requirements
+# 4. Functional Requirements
 
-## 4.1 User Registration, Authentication & RBAC
-- **Owning Service:** `User & Authentication Service` + `API Gateway / BFF` | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-006](./adrs/ADR-006.md)
-- **Key Edge Flows:** Brute-force login attempts throttled by Redis Token Bucket; failed logins persisted via durable local WAL to Audit Service; compromised accounts publish `TokenRevoked` (`jti` denylist).
+## 4.1 Authentication & Access Control
+*Owner: `User & Authentication Service` + `API Gateway` · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-006](./adrs/ADR-006.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-1.1** | The system shall allow a visitor to create a customer account using required registration fields. | Must | Valid registration persists Argon2id-hashed password and returns `201 Created`; duplicate email returns `409 Conflict`. |
-| **FR-1.2** | The system shall allow registered users to sign in and sign out securely. | Must | Login issues 15-min `RS256`/`EdDSA` JWT + rotating `HttpOnly`/`Secure` refresh cookie; sign-out revokes token `jti`. |
-| **FR-1.3** | The system shall support role-based access for `CUSTOMER`, `ADMIN`, `SUPPORT`, and `OPERATOR`. | Must | JWT carries role claims verified locally via JWKS; every route enforces the Section 2.3 RBAC Matrix. |
-| **FR-1.4** | The system shall prevent unauthorized users from accessing administrative functions. | Must | Any `CUSTOMER` or unauthenticated call to `/api/v1/admin/*` returns `401`/`403` at API Gateway and is audited. |
-| **FR-1.5** | The system shall allow customers to view and update permitted profile information. | Must | Authenticated customer updates only own profile (`jwt.sub`); unauthorized target ID returns `403`. |
-| **FR-1.6** | The system shall validate required account fields and return understandable error messages. | Must | Schema validation rejects malformed inputs with `400`/`422` using the standard error envelope. |
-| **FR-1.7** | The system shall record important authentication and access events. | Must | Successful/failed logins, role changes, and lockouts reach Audit Service even during transient broker outages (local WAL). |
-| **FR-1.8** | The system shall provide an account recovery process if enabled. | Should | Time-limited single-use recovery token invalidates active refresh tokens upon password reset. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-1.1** | Visitors shall register customer accounts with required fields. | **M** · Argon2id hash; `201 Created` / `409` on duplicate |
+| **FR-1.2** | Registered users shall sign in and sign out securely. | **M** · 15m `RS256`/`EdDSA` JWT + rotating `HttpOnly` refresh cookie |
+| **FR-1.3** | The system shall enforce RBAC (`CUSTOMER`, `SUPPORT`, `ADMIN`, `OPERATOR`). | **M** · Local JWKS validation matches Section 2.2 RBAC Matrix |
+| **FR-1.4** | Unauthorized users shall be blocked from administrative functions. | **M** · `401`/`403` at API Gateway + immutable audit event |
+| **FR-1.5** | Customers shall view and update only their own profile data. | **M** · Scoped to `jwt.sub`; cross-user access returns `403` |
+| **FR-1.6** | Account fields shall be validated with clear error responses. | **M** · Standard `400`/`422` JSON error envelope |
+| **FR-1.7** | Authentication and access events shall be recorded for audit. | **M** · Local WAL buffer guarantees failed-login delivery to Audit |
+| **FR-1.8** | The system shall provide account recovery when enabled. | **S** · Single-use expiring token revokes prior refresh sessions |
 
-## 4.2 Product Catalog Management & CQRS Search
-- **Owning Service:** `Product Catalog Service` (PostgreSQL Write + OpenSearch/Redis Read + S3/CDN) | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-007](./adrs/ADR-007.md)
-- **Key Edge Flows:** Admin updates publish `ProductChanged` via Outbox to sync OpenSearch & invalidate Redis; cache misses use Single-Flight locking to prevent Cache Stampedes.
+## 4.2 Product Catalog & Search
+*Owner: `Product Catalog Service` (PostgreSQL + OpenSearch + Redis + S3/CDN) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-007](./adrs/ADR-007.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-2.1** | The system shall display published products to customers. | Must | Unpublished/archived products never appear in `/api/v1/storefront/products` results. |
-| **FR-2.2** | The system shall allow customers to browse products by category. | Must | Category queries serve from Redis/OpenSearch with cursor pagination. |
-| **FR-2.3** | The system shall allow customers to search products using name, description, or attributes. | Must | OpenSearch full-text query returns relevant matches with typo tolerance in `< 100ms` p95. |
-| **FR-2.4** | The system shall allow customers to filter and sort product listings. | Must | Supports filtering by category, price range, availability, and sorting by price/relevance/newest. |
-| **FR-2.5** | The system shall display product details including description, CDN images, base price, discounts, and stock status. | Must | Single read query from CQRS model returns merged Product + Availability + Active Promo without sync cross-service joins. |
-| **FR-2.6** | The system shall allow authorized `ADMIN` users to create, edit, publish, unpublish, and archive products. | Must | Changes persist atomically in Catalog PostgreSQL + Outbox and reflect in storefront search within `≤ 2s`. |
-| **FR-2.7** | The system shall allow authorized `ADMIN` users to create and manage product categories. | Must | Category hierarchy updates validate referential integrity and invalidate affected cache keys. |
-| **FR-2.8** | The system shall validate required product information and media uploads before publication. | Must | Missing base price/title/category blocks publication (`422`); uploads validate MIME, size, and malware scan (NFR-3.7). |
-| **FR-2.9** | The system shall record important product, base-price, and category changes for audit purposes. | Must | Every admin mutation emits an audited event containing actor ID, timestamp, and before/after diff. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-2.1** | Customers shall view only published products. | **M** · Draft/archived items excluded from storefront APIs |
+| **FR-2.2** | Customers shall browse products by category. | **M** · Served from Redis/OpenSearch with cursor pagination |
+| **FR-2.3** | Customers shall search products by name, description, or attributes. | **M** · OpenSearch full-text search with typo tolerance (`< 100ms` p95) |
+| **FR-2.4** | Customers shall filter and sort product listings. | **M** · Filter by category, price, stock; sort by price/relevance/newest |
+| **FR-2.5** | Product pages shall display description, CDN images, base price, discounts, and stock badge. | **M** · Single CQRS read query — zero sync calls to Inventory/Promo |
+| **FR-2.6** | `ADMIN` users shall create, edit, publish, unpublish, and archive products. | **M** · PostgreSQL + Outbox syncs OpenSearch & invalidates Redis (`≤ 2s`) |
+| **FR-2.7** | `ADMIN` users shall create and manage product categories. | **M** · Validates hierarchy integrity and invalidates cache |
+| **FR-2.8** | Required product fields and uploaded media shall be validated before publication. | **M** · Blocks missing base price/title; checks MIME, size & malware |
+| **FR-2.9** | Product, base-price, and category edits shall be audited. | **M** · Emits actor ID, timestamp, and change diff to Audit |
 
 ## 4.3 Shopping Cart & Price-Validated Checkout
-- **Owning Services:** `Shopping Cart Service` (Redis + PG backup) & `Order Management Service` | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md), [ADR-007](./adrs/ADR-007.md)
-- **Key Edge Flows:** If a product's base price changes between cart review and checkout submission (BR-3), Order Management rejects the stale total (`409 PRICE_DRIFT_DETECTED`) and returns updated prices.
+*Owners: `Shopping Cart Service` & `Order Management Service` · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md), [ADR-007](./adrs/ADR-007.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-3.1** | The system shall allow customers to add an available product to the shopping cart. | Must | Adds item to Redis `HASH` in `< 50ms`; rejects unavailable/unpublished items. |
-| **FR-3.2** | The system shall allow customers to change item quantity or remove cart items. | Must | Rejects non-positive/excessive quantities; removing last item leaves empty cart cleanly. |
-| **FR-3.3** | The system shall display cart items, quantities, unit prices, and calculated subtotal. | Must | Displays accurate line totals matching Catalog base prices. |
-| **FR-3.4** | The system shall validate product availability and permitted quantities during cart review and checkout. | Must | Checkout verifies authoritative stock via Inventory Service before order confirmation. |
-| **FR-3.5** | The system shall display applicable discounts, delivery charges, taxes, and final total. | Must | Checkout summary itemizes base subtotal, promotion discount, shipping, tax, and net payable total. |
-| **FR-3.6** | The system shall require customers to review the order summary before final submission. | Must | Checkout API requires explicit customer confirmation payload matching displayed total. |
-| **FR-3.7** | The system shall collect required fulfillment/delivery details when physical delivery applies. | Must | Validates required address fields before accepting checkout. |
-| **FR-3.8** | The system shall validate required checkout fields before accepting an order. | Must | Invalid payloads fail fast (`400`/`422`) without creating a `PENDING` order. |
-| **FR-3.9** | The system shall provide a clear result when order submission succeeds or fails. | Must | Returns `orderId`, initial status (`PENDING`), and payment session URL or actionable error code. |
-| **FR-3.10** | The system should preserve a registered customer's cart between sessions/visits. | Should | Registered carts persist asynchronously from Redis to PostgreSQL and reload after login. |
-| **FR-3.11** | *(v3.0)* The system shall verify live authoritative base prices at checkout submission to prevent price drift (BR-3). | Must | Mismatch between submitted cart price and authoritative Catalog base price returns `409 PRICE_DRIFT_DETECTED` with live prices. |
-| **FR-3.12** | *(v3.0)* The system shall idempotently clear the customer's active shopping cart upon `OrderConfirmed`. | Must | Shopping Cart Service consumes `OrderConfirmed` and clears purchased items; duplicate events cause no errors. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-3.1** | Customers shall add available products to the shopping cart. | **M** · Stored in Redis `HASH` (`< 50ms`); rejects unpublished items |
+| **FR-3.2** | Customers shall update item quantities or remove cart items. | **M** · Rejects `qty ≤ 0`; handles empty cart cleanly |
+| **FR-3.3** | Cart shall show items, quantities, unit prices, and subtotal. | **M** · Consistent with Catalog base prices |
+| **FR-3.4** | Availability and quantity limits shall be validated at cart review and checkout. | **M** · Checkout enforces live Inventory check before confirmation |
+| **FR-3.5** | Checkout shall itemize discounts, shipping, taxes, and final total. | **M** · Clear breakdown displayed prior to submission |
+| **FR-3.6** | Customers shall review the order summary before submitting. | **M** · Explicit checkout confirmation required |
+| **FR-3.7** | Required delivery details shall be collected for physical orders. | **M** · Address validation before order creation |
+| **FR-3.8** | Invalid checkout fields shall be rejected before accepting an order. | **M** · Fails fast (`400`/`422`) without creating `PENDING` order |
+| **FR-3.9** | Order submission shall return a clear success or failure outcome. | **M** · Returns `orderId`, status, and payment session URL or error code |
+| **FR-3.10** | Registered customer carts should persist across visits. | **S** · Async PostgreSQL backup reloads cart on next sign-in |
+| **FR-3.11** | Checkout shall verify live authoritative base prices to prevent price drift (BR-3). | **M** · Stale price returns `409 PRICE_DRIFT_DETECTED` with live prices |
+| **FR-3.12** | Active cart shall be cleared idempotently upon `OrderConfirmed`. | **M** · Cart consumes `OrderConfirmed`; duplicate events are safe |
 
 ## 4.4 Order Management & Saga Orchestration
-- **Owning Service:** `Order Management Service` (PostgreSQL + Mandatory Outbox) | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)
-- **Key Edge Flows:** Concurrent events (`PaymentSucceeded` + `OrderCancellationRequested`) are serialized via PostgreSQL Optimistic Concurrency Control (`version` column) and the 10-state transition matrix.
+*Owner: `Order Management Service` (PostgreSQL + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-4.1** | The system shall create a unique identifier for each accepted order. | Must | Generates globally unique, non-sequential ID (ULID/UUIDv7) per order. |
-| **FR-4.2** | The system shall store immutable order items, quantities, price snapshots, totals, customer ref, and timestamps. | Must | Later Catalog price edits never mutate historical order line snapshots. |
-| **FR-4.3** | The system shall display order confirmation information only after verified confirmation (`CONFIRMED`). | Must | UI distinguishes `PENDING`/`AWAITING_PAYMENT` from `CONFIRMED`. |
-| **FR-4.4** | The system shall allow registered customers to view their order history. | Must | Paginated list scoped strictly to `jwt.sub`. |
-| **FR-4.5** | The system shall allow customers to view the status and details of their own orders. | Must | Reflects authoritative 10-state lifecycle and linked shipment tracking. |
-| **FR-4.6** | The system shall allow authorized staff (`ADMIN`, `SUPPORT`) to search, filter, and view orders. | Must | Supports filtering by order ID, status, date range, and customer ID per RBAC matrix. |
-| **FR-4.7** | The system shall allow authorized `ADMIN` staff to update order status per defined workflow rules. | Must | Invalid state transitions are rejected (`409`); every override is audited. |
-| **FR-4.8** | The system shall prevent customers from viewing or modifying orders belonging to other customers. | Must | Any cross-customer access attempt returns `403 Forbidden` and logs a security audit event. |
-| **FR-4.9** | The system shall prevent duplicate order creation caused by repeated submission using idempotency keys. | Must | Replaying `POST /checkout` with the same `Idempotency-Key` returns the original order without creating duplicates. |
-| **FR-4.10** | The system shall record all order state transitions and Saga compensations for audit purposes. | Must | Every transition writes to Outbox with `correlationId`, old state, new state, and actor/trigger. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-4.1** | Each accepted order shall receive a unique identifier. | **M** · Globally unique non-sequential ID (ULID/UUIDv7) |
+| **FR-4.2** | Orders shall store immutable line snapshots, locked prices, totals, and timestamps. | **M** · Future Catalog edits never alter historical orders |
+| **FR-4.3** | Confirmation shall be displayed only after verified confirmation (`CONFIRMED`). | **M** · UI clearly distinguishes `PENDING`/`AWAITING_PAYMENT` |
+| **FR-4.4** | Registered customers shall view their order history. | **M** · Paginated list scoped to `jwt.sub` |
+| **FR-4.5** | Customers shall view status and details of their own orders. | **M** · Reflects unified 10-state machine + shipment tracking |
+| **FR-4.6** | Authorized staff (`ADMIN`, `SUPPORT`) shall search, filter, and view orders. | **M** · Filter by ID, status, date, customer per RBAC Matrix |
+| **FR-4.7** | `ADMIN` staff shall update order status per allowed transitions only. | **M** · Invalid transition returns `409`; OCC `version` enforced |
+| **FR-4.8** | Customers shall never view or modify another customer's orders (IDOR). | **M** · Cross-customer access returns `403` + security audit log |
+| **FR-4.9** | Repeated checkout submissions shall not create duplicate orders. | **M** · `Idempotency-Key` returns original order cleanly |
+| **FR-4.10** | All order transitions and Saga compensations shall be audited. | **M** · Emits old/new state and `correlationId` via Outbox |
 
-## 4.5 Payment Processing & Webhook Verification
-- **Owning Service:** `Payment Service` (PostgreSQL + Mandatory Outbox + Embedded Microkernel Provider Adapter) | **ADRs:** [ADR-004](./adrs/ADR-004.md), [ADR-005](./adrs/ADR-005.md), [ADR-006](./adrs/ADR-006.md)
-- **Key Edge Flows:** Payment is initiated **only after `InventoryReserved`**; external provider timeouts trigger reconciliation before any retry; late webhooks arriving after TTL cancellation trigger automatic refund (`FR-5.10`).
+## 4.5 Payment Processing & Webhook Protection
+*Owner: `Payment Service` (PostgreSQL + Outbox + Provider Adapter) · Refs: [ADR-004](./adrs/ADR-004.md), [ADR-005](./adrs/ADR-005.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-5.1** | The system shall initiate payment through the configured external payment provider for an eligible (reserved) order. | Must | Payment initiation runs only when order is in `AWAITING_PAYMENT` after reservation confirmation. |
-| **FR-5.2** | The system shall associate each payment attempt with the relevant order via unique operation IDs. | Must | DB unique constraints prevent duplicate provider charges for the same `(orderId, attemptId)`. |
-| **FR-5.3** | The system shall update payment status strictly from validated server-to-server provider responses/webhooks. | Must | Webhooks fail closed (`401`) if HMAC signature, 5-min replay timestamp, amount, or currency fails validation. |
-| **FR-5.4** | The system shall track explicit payment states (`CREATED`, `PENDING`, `AUTHORIZED`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `VOIDED`, `PARTIALLY_REFUNDED`, `REFUNDED`). | Must | Invalid state transitions are rejected; authorization and capture are distinguished. |
-| **FR-5.5** | The system shall never mark an order paid solely because the customer's browser returns from the provider. | Must | Client return URL displays pending/checking state until signed webhook updates authoritative state. |
-| **FR-5.6** | The system shall display an understandable payment result to the customer. | Must | Maps provider failure codes into safe, user-friendly messages without leaking raw provider internals. |
-| **FR-5.7** | The system shall record payment status transitions and provider references without logging sensitive card data. | Must | Automated log scrubber verifies zero PAN/CVV/secrets in logs or Kafka payloads. |
-| **FR-5.8** | The system shall handle payment timeouts and uncertain outcomes without false-positive paid states. | Must | Timeout keeps status `PENDING` and schedules provider reconciliation before any unsafe retry. |
-| **FR-5.9** | Refund processing, partial payments, COD, and extra methods shall follow approved project scope (`TBD-3`, `TBD-6`). | Should | Refunds track independent refund IDs/states without overwriting original payment records. |
-| **FR-5.10** | *(v3.0)* If a verified `PaymentSucceeded` webhook arrives after stock reservation expired and the order was `CANCELLED`, the system shall reject confirmation and trigger an automatic compensating refund (`LatePaymentRefundRequested`). | Must | Zero oversold orders confirmed; automatic refund initiated idempotently, or order escalates to `COMPENSATION_REQUIRED` with P1 alert if refund fails. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-5.1** | Payment shall initiate via external provider **only after reservation succeeds**. | **M** · Triggered solely in `AWAITING_PAYMENT` state |
+| **FR-5.2** | Each payment attempt shall link to its order with a unique operation ID. | **M** · DB uniqueness prevents duplicate charges per `(orderId, attemptId)` |
+| **FR-5.3** | Payment status shall update strictly from validated provider callbacks/webhooks. | **M** · Rejects (`401`) invalid HMAC, stale timestamp (`> 5m`), or wrong amount |
+| **FR-5.4** | Explicit payment states shall be tracked (`CREATED`…`SUCCEEDED`/`FAILED`/`REFUNDED`). | **M** · Authorization and capture distinguished cleanly |
+| **FR-5.5** | Browser return from provider shall never alone mark an order paid. | **M** · Displays checking state until verified webhook arrives |
+| **FR-5.6** | Customers shall see clear, safe payment results. | **M** · Maps provider codes without leaking raw internals |
+| **FR-5.7** | Payment transitions shall log provider refs without sensitive card data. | **M** · Zero PAN/CVV/secrets in logs or Kafka payloads |
+| **FR-5.8** | Timeouts and uncertain outcomes shall reconcile before any retry. | **M** · Status stays `PENDING` until provider status is confirmed |
+| **FR-5.9** | Refunds and extra payment methods shall follow approved scope (`TBD-3`, `TBD-6`). | **S** · Refunds tracked independently without overwriting original payment |
+| **FR-5.10** | Late `PaymentSucceeded` after reservation expiry shall trigger automatic refund. | **M** · Rejects oversell; emits `LatePaymentRefundRequested` (or alerts `COMPENSATION_REQUIRED`) |
 
-## 4.6 Inventory Management & Concurrency Control
-- **Owning Service:** `Inventory Service` (PostgreSQL ACID + Mandatory Outbox) | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md), [ADR-007](./adrs/ADR-007.md)
+## 4.6 Inventory Management
+*Owner: `Inventory Service` (PostgreSQL ACID + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md), [ADR-007](./adrs/ADR-007.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-6.1** | The system shall store authoritative available, reserved, and committed quantities for stock-managed products. | Must | Invariant `available >= 0` and `reserved >= 0` enforced via DB `CHECK` constraints. |
-| **FR-6.2** | The system shall publish stock availability changes for storefront display. | Must | Emits `InventoryAvailabilityChanged` (`IN_STOCK`/`LOW_STOCK`/`OUT_OF_STOCK`) to Kafka `catalog.sync.v1`. |
-| **FR-6.3** | The system shall validate and atomically reserve stock before payment initiation. | Must | Reservation executes in Never-Cache PostgreSQL ACID transaction before `AWAITING_PAYMENT`. |
-| **FR-6.4** | The system shall commit reserved stock upon `OrderConfirmed`. | Must | Moves quantity from `reserved` to `committed` idempotently on `OrderConfirmed`. |
-| **FR-6.5** | The system shall prevent concurrent checkouts from overselling stock. | Must | Under 100 concurrent checkout requests for last 1 unit, exactly 1 reserves and 99 fail deterministically (`0` oversells). |
-| **FR-6.6** | The system shall allow authorized `ADMIN` users to adjust inventory quantities. | Must | Admin endpoint requires `ADMIN` role + `Idempotency-Key` and updates stock atomically. |
-| **FR-6.7** | The system should record inventory adjustments with timestamp, actor, reason, and product ID. | Should | Persists immutable adjustment ledger row and emits audit event. |
-| **FR-6.8** | The system shall release stock reservations on payment/order failure or TTL expiry (Proposed: 15 min, `TBD-7`). | Must | `InventoryReleaseRequested` or expiry sweep atomically returns stock to `available` and emits `InventoryReservationReleased`. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-6.1** | Track authoritative `available`, `reserved`, and `committed` stock quantities. | **M** · DB `CHECK` constraints enforce non-negative quantities |
+| **FR-6.2** | Publish stock availability changes for storefront display. | **M** · Emits `InventoryAvailabilityChanged` to `catalog.sync.v1` |
+| **FR-6.3** | Atomically reserve stock before payment initiation. | **M** · Executes in Never-Cache PostgreSQL ACID transaction |
+| **FR-6.4** | Commit reserved stock upon `OrderConfirmed`. | **M** · Idempotent transition `RESERVED → COMMITTED` |
+| **FR-6.5** | Prevent concurrent checkouts from overselling stock. | **M** · 100 concurrent requests for last 1 unit → exactly 1 succeeds (`0` oversells) |
+| **FR-6.6** | Allow authorized `ADMIN` users to adjust stock quantities. | **M** · Requires `ADMIN` role + `Idempotency-Key` |
+| **FR-6.7** | Record stock adjustments with timestamp, actor, reason, and product. | **S** · Immutable adjustment ledger + audit event |
+| **FR-6.8** | Release stock reservations on failure or TTL expiry (Proposed: 15m, `TBD-7`). | **M** · Atomic release emits `InventoryReservationReleased` |
 
-## 4.7 Promotions, Discounts & Quota Rollback
-- **Owning Service:** `Promotion Service` (PostgreSQL + Mandatory Outbox) | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)
+## 4.7 Promotions & Coupon Quota Rollback
+*Owner: `Promotion Service` (PostgreSQL + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-7.1** | The system should allow authorized `ADMIN` users to create, edit, activate, deactivate, and expire promotions. | Should | Changes persist in PostgreSQL + emit `PromotionChanged` to update Catalog CQRS read model. |
-| **FR-7.2** | A promotion may define validity period, eligibility conditions, usage limits, and discount rules. | Should | Enforces start/end timestamps (UTC), min order value, per-user cap, and global redemption cap. |
-| **FR-7.3** | The system shall validate promotion eligibility and atomically reserve usage quota during checkout. | Must | Atomic `UPDATE usage_count = usage_count + 1 WHERE usage_count < max_usage` prevents concurrent coupon over-redemption. |
-| **FR-7.4** | The system shall display the applied discount and updated order total before order submission. | Must | Discount line item appears clearly in checkout review and locked order snapshot. |
-| **FR-7.5** | The system shall prevent expired or ineligible promotions from being applied. | Must | Expired/capped coupons return deterministic `422 PROMOTION_INELIGIBLE`. |
-| **FR-7.6** | The system shall record important promotion changes and redemptions for audit purposes. | Must | All admin rule updates emit audited events. |
-| **FR-7.7** | *(v3.0)* The system shall release reserved coupon usage quotas when inventory reservation or payment fails (`PromotionReleaseRequested`). | Must | Saga compensation restores coupon quota idempotently and emits `PromotionReleased`. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-7.1** | `ADMIN` users should create, edit, activate, deactivate, and expire promotions. | **S** · Emits `PromotionChanged` to sync Catalog CQRS |
+| **FR-7.2** | Promotions may define UTC validity windows, eligibility, and usage caps. | **S** · Enforces start/end dates, min spend, and global/user caps |
+| **FR-7.3** | Eligibility and coupon quota shall be atomically reserved during checkout. | **M** · Atomic `usage_count < max_usage` prevents concurrent over-redemption |
+| **FR-7.4** | Applied discounts and net totals shall be displayed before order submission. | **M** · Reflected in checkout summary and order snapshot |
+| **FR-7.5** | Expired or ineligible promotions shall be rejected cleanly. | **M** · Returns deterministic `422 PROMOTION_INELIGIBLE` |
+| **FR-7.6** | Promotion rule updates and redemptions shall be audited. | **M** · Emits audited events with actor ID |
+| **FR-7.7** | Reserved coupon quotas shall roll back on inventory or payment failure. | **M** · Consumes `PromotionReleaseRequested` → emits `PromotionReleased` |
 
-## 4.8 Shipping & Order Tracking
-- **Owning Service:** `Shipping Service` (PostgreSQL + Mandatory Outbox) | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)
+## 4.8 Shipping & Delivery Tracking
+*Owner: `Shipping Service` (PostgreSQL + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-8.1** | The system shall store required delivery information for orders requiring physical shipping. | Must | Validated shipping address stored with per-user KMS PII protection. |
-| **FR-8.2** | The system should create shipment records **strictly after `OrderConfirmed`** (never on `OrderCreated`). | Should | Shipping Service subscribes only to `OrderConfirmed`, eliminating unpaid-shipment bugs. |
-| **FR-8.3** | The system should display available shipment status and carrier tracking information to the customer. | Should | Customer order detail screen shows tracking number and status timeline. |
-| **FR-8.4** | The system shall validate and record shipping-status updates from external carriers. | Must | Carrier webhooks verify authenticity, deduplicate by event ID, and publish `ShipmentDispatched`/`ShipmentDelivered`. |
-| **FR-8.5** | The system shall handle unavailable/delayed carrier tracking without falsely claiming delivery. | Must | Carrier API timeout falls back to last known verified status with Circuit Breaker protection. |
-| **FR-8.6** | Supported carrier statuses and integrations shall align with selected carrier (`TBD-4`). | Should | Provider-specific mappings isolated behind Shipping adapter interface. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-8.1** | Store delivery details required for physical shipment. | **M** · Validated address protected via per-user KMS encryption |
+| **FR-8.2** | Create shipments **strictly after `OrderConfirmed`** (never on `OrderCreated`). | **S** · Subscribes only to `OrderConfirmed` (zero unpaid shipments) |
+| **FR-8.3** | Display shipment status and carrier tracking number to customers. | **S** · Visible on customer order detail page |
+| **FR-8.4** | Validate and record external carrier status webhooks. | **M** · Signature verified + deduplicated → `ShipmentDispatched`/`Delivered` |
+| **FR-8.5** | Handle unavailable carrier APIs without falsely claiming delivery. | **M** · Circuit Breaker falls back to last verified status |
+| **FR-8.6** | Carrier mappings shall align with the selected shipping vendor (`TBD-4`). | **S** · Isolated behind Shipping provider adapter |
 
 ## 4.9 Notifications
-- **Owning Service:** `Notification Service` (PostgreSQL) | **ADRs:** [ADR-002](./adrs/ADR-002.md), [ADR-003](./adrs/ADR-003.md)
+*Owner: `Notification Service` (PostgreSQL) · Refs: [ADR-002](./adrs/ADR-002.md), [ADR-003](./adrs/ADR-003.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-9.1** | The system should send an order confirmation notification upon `OrderConfirmed`. | Should | Consumes `OrderConfirmed` idempotently; duplicate events send at most one confirmation email. |
-| **FR-9.2** | The system should notify customers about payment failures, late-payment refunds, and shipping updates. | Should | Subscribes to `OrderCancelled`, `RefundCompleted`, `ShipmentDispatched`, and `ShipmentDelivered`. |
-| **FR-9.3** | Notifications shall contain only information necessary for the intended purpose. | Must | Never includes passwords, JWTs, or full payment details. |
-| **FR-9.4** | The system shall record notification delivery attempts and provider outcomes. | Must | Stores delivery status (`SENT`/`FAILED`/`BOUNCED`) and provider reference ID. |
-| **FR-9.5** | The system should retry failed notification delivery using bounded non-blocking retry topics + DLT. | Should | Transient SMTP/SMS errors retry (`1m → 5m → 30m`) before alerting via `*.dlt`. |
-| **FR-9.6** | Notification failure shall never alter payment outcomes, block checkout, or duplicate orders. | Must | Verified via Chaos test: killing Notification Service has `0%` impact on checkout success rate. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-9.1** | Send order confirmation notification upon `OrderConfirmed`. | **S** · Idempotent consumer — at most one confirmation per order |
+| **FR-9.2** | Notify customers on payment failure, late-payment refund, and shipping updates. | **S** · Subscribes to `OrderCancelled`, `RefundCompleted`, `Shipment*` |
+| **FR-9.3** | Include only necessary information in customer messages. | **M** · Zero credentials, JWTs, or card details |
+| **FR-9.4** | Record notification delivery attempts and provider status. | **M** · Persists `SENT`/`FAILED`/`BOUNCED` + provider ref |
+| **FR-9.5** | Retry transient delivery failures via non-blocking retry topics + DLT. | **S** · `1m → 5m → 30m` retries before alerting via `*.dlt` |
+| **FR-9.6** | Notification outages shall never impact checkout or payment state. | **M** · Chaos test confirms `0%` checkout degradation during outage |
 
-## 4.10 Immutable Audit Logging & Operational OLAP Reporting
-- **Owning Services:** `Audit Service` (WORM PostgreSQL + S3 Object Lock) & `Reporting & Analytics Service` (ClickHouse / OLAP) | **ADRs:** [ADR-003](./adrs/ADR-003.md), [ADR-006](./adrs/ADR-006.md), [ADR-007](./adrs/ADR-007.md)
+## 4.10 Immutable Audit Logging & OLAP Reporting
+*Owners: `Audit Service` (WORM) & `Reporting & Analytics Service` (OLAP) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-007](./adrs/ADR-007.md)*
 
-| ID | Requirement | MoSCoW | Measurable Acceptance Criteria |
-|---|---|:---:|---|
-| **FR-10.1** | The system shall record authentication, RBAC denial, and security access events. | Must | Captured in immutable Audit Service with actor, IP hash, action, outcome, and `correlationId`. |
-| **FR-10.2** | The system shall record admin product, category, base-price, and inventory changes. | Must | Includes actor ID, target entity ID, timestamp, and change summary. |
-| **FR-10.3** | The system shall record order creation, state transitions, and Saga compensations. | Must | Full lifecycle audit trail reconstructible by `orderId` or `correlationId`. |
-| **FR-10.4** | The system shall record payment status transitions, refunds, and provider references. | Must | Tamper-evident financial traceability without sensitive card data. |
-| **FR-10.5** | The system shall record promotion and shipment status changes where enabled. | Should | Consumes `promotion.events.v1` and `shipping.events.v1`. |
-| **FR-10.6** | The system shall allow authorized staff (`ADMIN`, `OPERATOR`) to search/filter audit records. | Must | Read-only search by date range, actor, entity ID, and event type. |
-| **FR-10.7** | Audit records shall be immutable and non-removable by customer and application staff accounts. | Must | DB role lacks `UPDATE`/`DELETE`; archived logs protected by S3 Object Lock (WORM). |
-| **FR-10.8** | The system should provide operational reports for orders, sales, inventory, and payment outcomes. | Should | Served exclusively from isolated ClickHouse/OLAP store with zero load on live checkout PostgreSQL. |
-| **FR-10.9** | Reports shall enforce RBAC and never expose unauthorized customer PII. | Must | Only `ADMIN` accesses sales/customer reports; operational metrics strip PII. |
+| ID | Requirement | Priority & Acceptance Target |
+|---|---|---|
+| **FR-10.1** | Record authentication, RBAC denial, and security access events. | **M** · Stored in WORM Audit with `correlationId` |
+| **FR-10.2** | Record admin product, category, base-price, and inventory changes. | **M** · Captures actor, entity ID, timestamp, and diff |
+| **FR-10.3** | Record order creation, state transitions, and Saga compensations. | **M** · Reconstructible end-to-end by `orderId` |
+| **FR-10.4** | Record payment transitions, refunds, and provider references. | **M** · Full financial traceability without card data |
+| **FR-10.5** | Record promotion and shipment lifecycle changes where enabled. | **S** · Consumes `promotion.events.v1` & `shipping.events.v1` |
+| **FR-10.6** | Allow `ADMIN` and `OPERATOR` to search/filter audit records (read-only). | **M** · Filter by date, actor, entity ID, and event type |
+| **FR-10.7** | Audit records shall be immutable (non-editable, non-deletable). | **M** · No DB `UPDATE`/`DELETE` grants + S3 Object Lock archival |
+| **FR-10.8** | Provide operational reports (orders, sales, inventory, payments). | **S** · Served solely from isolated ClickHouse/OLAP store |
+| **FR-10.9** | Reports shall enforce RBAC and never expose unauthorized customer PII. | **M** · `ADMIN`-only for customer/sales BI; operational metrics PII-free |
 
 ---
 
-# 5. Non-Functional Requirements, Quality Attribute Scenarios & Business Rules
+# 5. Quality Attributes & Business Rules
 
-## 5.1 Measurable Quality Attribute Scenarios (ISO/IEC/IEEE 29148 & SEI Bass Model)
+## 5.1 Measurable Quality Attribute Scenarios (Proposed Baseline)
 
 > [!NOTE]
-> Quantitative targets below represent the **Proposed Architecture Baseline** (subject to final stakeholder sign-off per `TBD-1` and `TBD-10`).
+> Quantitative targets represent the **Proposed Architecture Baseline** pending final stakeholder sign-off (`TBD-1`, `TBD-10`).
 
-| QAS ID | Quality Attribute | Stimulus & Environment | Artifact | Measurable Response Target | Architectural Mechanism |
-|---|---|---|---|---|---|
-| **QAS-1** | **Performance** *(NFR-1.3)* | 500 concurrent users browsing, searching, and filtering catalog during normal/peak load | Product Catalog Read Path | **`p95 ≤ 1.5s`, `p99 ≤ 2.0s`**; Redis cache hit ratio `≥ 85%`; **0** sync calls to Inventory/Promotion | CQRS OpenSearch + L3 Redis + L1 Edge CDN ([ADR-007](./adrs/ADR-007.md)) |
-| **QAS-2** | **Consistency & Concurrency** *(FR-6.5, NFR-4.8)* | 100 concurrent checkout requests for the last 1 available stock unit during a flash sale | Inventory & Order Services | **Exactly 1** reservation succeeds; **99** fail deterministically (**0 oversells**) | PostgreSQL ACID conditional `UPDATE available >= qty` (Never-Cache Zone, [ADR-005](./adrs/ADR-005.md), [ADR-007](./adrs/ADR-007.md)) |
-| **QAS-3** | **Resilience & Fault Isolation** *(NFR-1.4, NFR-2.4)* | External Payment Provider latency exceeds 8s or returns `5xx` errors for 60 seconds | Payment Service & API Gateway | Circuit Breaker opens within 20 failed calls; Storefront browsing latency remains **`< 2.0s`**; zero duplicate charges | Timeouts, Circuit Breaker, Bulkhead, Idempotency Keys ([ADR-004](./adrs/ADR-004.md), [ADR-006](./adrs/ADR-006.md)) |
-| **QAS-4** | **Security & IDOR Defense** *(NFR-3.1–3.6)* | Authenticated Customer A requests `GET /api/v1/storefront/orders/{orderB}` or `/api/v1/admin/*` | API Gateway & Order Management | **`403 Forbidden`** returned in `< 50ms`; security audit event recorded immutably | Local JWKS JWT validation + Coarse Gateway RBAC + Service Ownership Check ([ADR-006](./adrs/ADR-006.md)) |
-| **QAS-5** | **Privacy vs. Auditability** *(FR-10.7, Sec 6.2)* | Legally approved GDPR erasure request for a customer with historical paid orders | User & Auth KMS + Audit Service | User's per-user DEK destroyed; historical PII cryptographically unreadable while financial totals & WORM audit hash chain remain intact | PII Minimization in Kafka + KMS Crypto-Shredding ([ADR-006](./adrs/ADR-006.md)) |
-| **QAS-6** | **Availability & Recovery** *(NFR-2.3, NFR-4.1)* | Primary PostgreSQL node failure or service pod crash during live traffic | Kubernetes & Managed PostgreSQL | Storefront/Checkout monthly uptime **`≥ 99.9%`**; **`RTO ≤ 1 hour`**, **`RPO ≤ 5 minutes`**; zero lost committed events | Multi-AZ HA, Mandatory Transactional Outbox, Continuous WAL PITR ([ADR-007](./adrs/ADR-007.md), [ADR-008](./adrs/ADR-008.md)) |
+| ID | Attribute | Scenario (Stimulus → Artifact) | Measurable Target | Mechanism |
+|---|---|---|---|---|
+| **QAS-1** | **Performance** *(NFR-1.3)* | 500 concurrent users browsing/searching catalog | **`p95 ≤ 1.5s`, `p99 ≤ 2.0s`**; `≥ 85%` cache hit; `0` sync joins | OpenSearch CQRS + Redis + CDN ([ADR-007](./adrs/ADR-007.md)) |
+| **QAS-2** | **Concurrency** *(FR-6.5)* | 100 concurrent checkouts for last 1 stock unit | **Exactly 1 succeeds, 99 fail (`0` oversells)** | PostgreSQL ACID `available >= qty` ([ADR-005](./adrs/ADR-005.md)) |
+| **QAS-3** | **Resilience** *(NFR-2.4)* | Payment provider latency > 8s or 5xx for 60s | Circuit opens within 20 calls; **browsing stays `< 2s`** | Circuit Breaker + Bulkhead ([ADR-006](./adrs/ADR-006.md)) |
+| **QAS-4** | **Security** *(NFR-3.5)* | Customer requests another user's order or `/admin/*` | **`403 Forbidden` in `< 50ms`** + WORM audit entry | Local JWKS JWT + RBAC + IDOR check ([ADR-006](./adrs/ADR-006.md)) |
+| **QAS-5** | **Privacy** *(Sec 6.2)* | Approved GDPR erasure for user with past orders | **Per-user DEK destroyed**; PII unreadable, audit intact | PII Minimization + KMS Crypto-Shredding ([ADR-006](./adrs/ADR-006.md)) |
+| **QAS-6** | **Availability** *(NFR-4.1)* | Pod crash or primary DB failover during traffic | **`≥ 99.9%` uptime**; **`RTO ≤ 1h`**, **`RPO ≤ 5m`** | Multi-AZ HA + Outbox + WAL PITR ([ADR-008](./adrs/ADR-008.md)) |
 
-## 5.2 Core Non-Functional Requirements Summary
+## 5.2 Additional Non-Functional Requirements
+- **Performance & Scalability (`NFR-1.1`–`NFR-1.6`, `NFR-4.2`):** Stateless horizontal autoscaling; non-blocking async processing; mobile-friendly payloads; load-test sign-off prior to launch.
+- **Reliability & Security (`NFR-2.1`–`NFR-2.6`, `NFR-3.1`–`NFR-3.10`):** Zero lost committed orders; explicit confirmation on high-impact admin actions; TLS 1.3 + internal mTLS; zero hardcoded secrets; scrubbed structured logs.
+- **Quality & Governance (`NFR-4.3`–`NFR-4.9`):** Responsive UX, WCAG accessibility (`TBD-13`), OpenAPI + Schema Registry interoperability, Phase 1 cost efficiency, and end-to-end OpenTelemetry traceability.
 
-- **Performance (NFR-1.1–NFR-1.6):** Horizontal autoscaling for customer-facing services; non-blocking async processing for payments, notifications, and analytics; mobile-friendly low-bandwidth payload sizing; explicit load-test sign-off before production.
-- **Reliability & Recovery (NFR-2.1–NFR-2.6):** Zero accidental loss of accepted orders (PostgreSQL ACID + Outbox); traceable order-to-payment mapping; automated encrypted backups & quarterly restore drills; explicit admin confirmation for destructive actions.
-- **Security (NFR-3.1–NFR-3.10):** TLS 1.3 externally, mTLS internally; OIDC/JWT + RBAC + IDOR protection; validated media uploads; zero raw PII/secrets in logs or source control; PCI-minimized hosted payment integration.
-- **Software Quality Attributes (NFR-4.1–NFR-4.9):** Availability (`99.9%` proposed baseline), Scalability (Phase 1→2 extraction), Usability, Auditability, Maintainability (11 bounded contexts), Interoperability (OpenAPI + Schema Registry), Cost Efficiency (Phase 1 consolidated units), Consistency (Orchestrated Saga + OCC), Accessibility (`TBD-13`, e.g., WCAG 2.1 AA).
+## 5.3 Business Rules (`BR-1`–`BR-12`)
 
-## 5.3 Business Rules
-
-| Rule ID | Business Rule Statement | Enforcing Component |
+| ID | Rule | Enforcing Service |
 |---|---|---|
-| **BR-1** | Only authorized `ADMIN` users may create, edit, or publish products and categories. | API Gateway + Product Catalog |
-| **BR-2** | A product must contain all mandatory fields (title, category, valid base price) before publication. | Product Catalog |
-| **BR-3** | Live authoritative base prices shown during checkout shall determine the order total; price drift blocks submission (`FR-3.11`). | Order Management + Product Catalog |
-| **BR-4** | An order shall not be accepted if required checkout or delivery fields are invalid or incomplete. | Order Management |
-| **BR-5** | Stock-managed products shall be atomically reserved against Inventory rules before payment initiation. | Inventory + Order Management |
-| **BR-6** | Customers may access only their own private account and order records (`IDOR` strict isolation). | All Customer-Facing Services |
-| **BR-7** | An order shall never be marked paid without a cryptographically validated payment webhook or audited reconciliation. | Payment + Order Management |
-| **BR-8** | Repeated checkout, payment, or event deliveries shall never produce duplicate orders, charges, or stock deductions. | API Gateway + Outbox + Idempotency Stores |
-| **BR-9** | Discounts apply only when eligibility and atomic redemption caps are satisfied; failed orders release coupon quotas (`FR-7.7`). | Promotion + Order Management |
-| **BR-10** | All administrative changes, security events, and order/payment transitions shall be immutably auditable. | Audit Service (WORM) |
-| **BR-11** | Order cancellation, returns, late-payment refunds (`FR-5.10`), and restocking follow approved business policies (`TBD-6`). | Order Management + Payment + Inventory |
-| **BR-12** | Customer PII and payment references shall comply with applicable privacy (GDPR) and payment regulations. | User & Auth (KMS) + Payment |
+| **BR-1** | Only `ADMIN` users may create, edit, or publish products and categories. | Gateway + Product Catalog |
+| **BR-2** | Products require valid title, category, and base price before publication. | Product Catalog |
+| **BR-3** | Live authoritative base prices lock at checkout; price drift blocks submission (`FR-3.11`). | Order Management + Catalog |
+| **BR-4** | Invalid or incomplete checkout payloads are rejected before order creation. | Order Management |
+| **BR-5** | Stock-managed items must be atomically reserved before payment starts. | Inventory + Order Management |
+| **BR-6** | Customers may access only their own private account and order records. | All Customer Services |
+| **BR-7** | Orders are never marked paid without a cryptographically verified webhook or audited reconciliation. | Payment + Order Management |
+| **BR-8** | Repeated requests/events never create duplicate orders, charges, or stock deductions. | Gateway + Outbox + Idempotency |
+| **BR-9** | Promotions apply only when eligible & within quota; failed orders roll back quota (`FR-7.7`). | Promotion + Order Management |
+| **BR-10** | Admin edits, security denials, and order/payment state transitions are immutably audited. | Audit Service (WORM) |
+| **BR-11** | Cancellations, returns, and late-payment auto-refunds (`FR-5.10`) follow business policy (`TBD-6`). | Order + Payment + Inventory |
+| **BR-12** | Customer PII and payment data comply with GDPR and payment security obligations. | User & Auth (KMS) + Payment |
 
 ---
 
-# 6. Data, Legal/Privacy, Backup & Verification Requirements
+# 6. Data, Privacy & Verification
 
-## 6.1 Data Ownership & Retention
+## 6.1 Data Ownership, Privacy & Backups
+- **Strict Isolation:** Each of the 11 services owns its private schema; cross-service links use opaque IDs only (zero cross-DB joins or foreign keys).
+- **GDPR vs. Immutability:** Kafka events minimize PII (`userId` references); historical PII snapshots use per-user KMS Crypto-Shredding so erasure never breaks WORM audit trails ([ADR-006](./adrs/ADR-006.md)).
+- **Backups & Recovery:** Daily encrypted PostgreSQL snapshots + continuous WAL PITR (`RTO ≤ 1h`, `RPO ≤ 5m`), S3 Object Lock for Audit archival, and quarterly restore drills ([ADR-008](./adrs/ADR-008.md)). OpenSearch/Redis/ClickHouse are rebuildable via Kafka replay.
 
-Each of the 11 logical services owns its private database schema (Database-per-Service — [ADR-003](./adrs/ADR-003.md), [ADR-007](./adrs/ADR-007.md)). Cross-service references use opaque IDs only (zero cross-service foreign keys or shared database queries). Exact retention periods per legal jurisdiction remain `TBD-9`.
+## 6.2 Verification & Validation Matrix (ISO/IEC/IEEE 29148)
 
-## 6.2 Legal, Privacy & Regulatory Compliance
-
-- Compliance with applicable data-protection (e.g., GDPR) and consumer-protection regulations for target markets (`TBD-5`).
-- PCI-DSS scope minimized via external provider-hosted checkout/tokenization ([ADR-004](./adrs/ADR-004.md)).
-- Right-to-erasure reconciled with immutable audit/financial compliance via **PII Minimization in Kafka Events + KMS Crypto-Shredding** ([ADR-006](./adrs/ADR-006.md)).
-
-## 6.3 Backup, Recovery & Disaster Recovery
-
-- Automated daily encrypted PostgreSQL snapshots + continuous WAL archiving supporting Point-in-Time Recovery (**Proposed Baseline: `RTO ≤ 1h`, `RPO ≤ 5m`**, `TBD-10`).
-- S3 versioning + cross-region replication for product media; S3 Object Lock (WORM) for archived Audit records.
-- Derived read stores (OpenSearch, Redis, ClickHouse) are rebuildable from authoritative PostgreSQL + Kafka log replay.
-- Documented quarterly restore drills verified by System Operators ([ADR-008](./adrs/ADR-008.md)).
-
-## 6.4 Verification & Validation Matrix (ISO/IEC/IEEE 29148 Section 5)
-
-| Verification Method | Target Requirements | Tooling / Evidence Required |
+| Verification Type | Target Scope | Evidence / Tooling |
 |---|---|---|
-| **Unit & Domain State Tests** | `FR-1.*`–`FR-10.*`, `BR-1`–`BR-12` | Automated unit suites verifying 10-state transitions, price-drift detection, and OCC `version` conflict handling |
-| **Integration & Concurrency Tests** | `FR-3.11`, `FR-3.12`, `FR-4.9`, `FR-6.5`, `FR-7.3`, `FR-7.7`, `QAS-2` | Testcontainers (PostgreSQL + Kafka + Redis): 100-thread flash-sale reservation test (`0` oversells) & Outbox CDC verification |
-| **Contract & Schema Compatibility** | `Sec 3.3`, `Sec 3.4`, `NFR-4.6` | CI OpenAPI 3.1 diff + Kafka Schema Registry `BACKWARD` compatibility check + Pact contract tests |
-| **Load & Stress Benchmarking** | `NFR-1.1`–`NFR-1.6`, `QAS-1` | k6 / JMeter staging runs validating `p95 ≤ 1.5s`, `p99 ≤ 2.0s` at 500+ concurrent storefront users |
-| **Chaos & Failure Injection** | `FR-5.8`, `FR-5.10`, `FR-9.6`, `QAS-3`, `QAS-6` | Simulated payment timeouts, late webhooks after 15-min expiry, duplicate Kafka deliveries, Notification outage, and Redis failover |
-| **Security & Compliance Audit** | `FR-1.4`, `FR-4.8`, `FR-5.3`, `FR-10.7`, `QAS-4`, `QAS-5` | Automated RBAC/IDOR test suite, webhook HMAC tamper tests, SAST/CVE container scan, and Crypto-Shredding erasure drill |
+| **Unit & State Tests** | `FR-1.*`–`FR-10.*`, `BR-1`–`BR-12` | Automated tests for 10-state transitions, price-drift rejection, and OCC `version` locks |
+| **Concurrency & Integration** | `FR-3.11`, `3.12`, `4.9`, `6.5`, `7.3`, `7.7`, `QAS-2` | Testcontainers (PG + Kafka + Redis): 100-thread flash-sale test (`0` oversells) + Outbox CDC |
+| **Contract & Schema CI** | `Sec 3.2`, `NFR-4.6` | OpenAPI 3.1 diff + Kafka Schema Registry `BACKWARD` check + Pact tests |
+| **Load & Chaos Drills** | `FR-5.8`, `5.10`, `9.6`, `QAS-1`, `QAS-3`, `QAS-6` | k6 load tests (`p95 ≤ 1.5s`) + Chaos tests (payment timeout, late webhook, Notify outage) |
+| **Security & Privacy Audit** | `FR-1.4`, `4.8`, `5.3`, `10.7`, `QAS-4`, `QAS-5` | Automated RBAC/IDOR tests, HMAC webhook tamper tests, SAST/CVE scan, Crypto-Shredding drill |
 
 ---
 
@@ -435,183 +324,142 @@ Each of the 11 logical services owns its private database schema (Database-per-S
 
 | Term | Definition |
 |---|---|
-| **Bounded Context / Microservice** | An autonomous business capability owning its logic, API/event contracts, and private data store |
-| **CQRS (Command Query Responsibility Segregation)** | Separating transactional write stores (PostgreSQL) from optimized read/search projections (OpenSearch + Redis) |
-| **Crypto-Shredding** | Encrypting PII with a per-user KMS key so destroying the key fulfills GDPR erasure without altering immutable audit/financial logs |
-| **Idempotency** | Guaranteeing that repeated HTTP requests or duplicate Kafka events produce the exact same state without duplicate side effects |
-| **Mediator vs. Broker EDA** | Two primary EDA topologies: Mediator uses a central orchestrator (Order Saga); Broker uses decentralized event fan-out (`OrderConfirmed`) |
-| **OCC (Optimistic Concurrency Control)** | Row-version (`version`) checking during updates to safely serialize concurrent conflicting events without long DB locks |
-| **QAS (Quality Attribute Scenario)** | Measurable six-part non-functional specification (*Source, Stimulus, Environment, Artifact, Response, Response Measure*) |
-| **Saga Pattern** | Coordinating multi-service transactions via local ACID commits and explicit compensating business actions on failure |
-| **Transactional Outbox** | Persisting domain updates and outgoing events in the same local ACID DB transaction, relayed reliably via CDC to Kafka |
-| **WORM (Write-Once-Read-Many)** | Append-only immutable storage preventing modification or deletion of compliance audit logs |
+| **CQRS** | Separating transactional write DBs (PostgreSQL) from optimized read/search projections (OpenSearch + Redis) |
+| **Crypto-Shredding** | Encrypting PII with a per-user KMS key so destroying the key achieves GDPR erasure without mutating immutable logs |
+| **Idempotency** | Ensuring repeated HTTP requests or duplicate Kafka events produce identical state without duplicate side effects |
+| **Mediator vs. Broker EDA** | Mediator uses a central orchestrator (Order Saga); Broker uses decoupled event fan-out (`OrderConfirmed`) |
+| **OCC (Optimistic Locking)** | Using a `version` column to serialize concurrent conflicting updates safely without long DB locks |
+| **QAS** | Quality Attribute Scenario — measurable NFR format (*Stimulus → Artifact → Response Measure*) |
+| **Saga Pattern** | Multi-service workflow using local ACID transactions plus compensating actions on failure |
+| **Transactional Outbox** | Writing domain state and outgoing event in one local ACID DB transaction, relayed via CDC to Kafka |
+| **WORM** | Write-Once-Read-Many immutable storage preventing audit log edits or deletion |
 
 ---
 
 # Appendix B: Embedded Analysis Models
 
-Full high-resolution diagrams and supplementary views are maintained in [Architecture Diagrams](./docs/architecture-diagrams.md).
+*(All 5 full-resolution SVG diagrams — C4 Context, C4 Container, Hybrid Kafka EDA, Multi-Layer Caching, and Order Saga — are available in [Architecture Diagrams](./docs/architecture-diagrams.md).)*
 
-## B.1 C4 Level 1 — System Context Diagram
+## B.1 C4 Level 1 — System Context
 
 ![C4 System Context Diagram](./images/c4-system-context.svg)
 
-## B.2 C4 Level 2 — Container & Microservices Architecture
+## B.2 Simplified Bounded-Context Domain ERD
 
-![C4 Container Architecture Diagram](./images/c4-container-architecture.svg)
-
-## B.3 High-Level Bounded-Context Domain Data Model (ERD)
-
-*(Each service owns its tables exclusively; dashed links represent opaque ID references across service boundaries — zero cross-database foreign keys.)*
+*(Solid lines = intra-service relations; dashed lines = opaque ID references across service boundaries — zero cross-DB foreign keys.)*
 
 ```mermaid
 erDiagram
     USER_ACCOUNT {
         uuid user_id PK
-        string email UK
         string role
         string kms_key_id
     }
     PRODUCT {
         uuid product_id PK
-        uuid category_id FK
-        string sku UK
         decimal base_price
         string status
-        string media_cdn_ref
     }
-    INVENTORY_ITEM {
+    INVENTORY {
         uuid product_id PK
         int available_qty
         int reserved_qty
-        int committed_qty
-    }
-    STOCK_RESERVATION {
-        uuid reservation_id PK
-        uuid order_id
-        uuid product_id FK
-        int qty
-        string status
-        timestamp expires_at
-    }
-    PROMOTION_REDEMPTION {
-        uuid redemption_id PK
-        uuid promo_id FK
-        uuid order_id
-        string status
     }
     ORDER_RECORD {
         uuid order_id PK
         uuid customer_id
         string status
-        decimal total_amount
         int version
-    }
-    ORDER_ITEM_SNAPSHOT {
-        uuid item_id PK
-        uuid order_id FK
-        uuid product_id
-        decimal locked_unit_price
-        int qty
     }
     PAYMENT_TX {
         uuid payment_id PK
         uuid order_id
         string idempotency_key UK
-        string provider_ref
         string status
-        decimal amount
+    }
+    PROMO_REDEMPTION {
+        uuid redemption_id PK
+        uuid order_id
+        string status
     }
     SHIPMENT {
         uuid shipment_id PK
         uuid order_id
-        string carrier_tracking_no
-        string status
+        string tracking_no
     }
     AUDIT_LOG_WORM {
         uuid audit_id PK
         string actor_id
         string event_type
-        string correlation_id
-        timestamp occurred_at
     }
 
-    ORDER_RECORD ||--|{ ORDER_ITEM_SNAPSHOT : "contains"
-    INVENTORY_ITEM ||--o{ STOCK_RESERVATION : "locks"
-    USER_ACCOUNT ||..o{ ORDER_RECORD : "customer_id ref"
-    PRODUCT ||..o{ INVENTORY_ITEM : "product_id ref"
-    ORDER_RECORD ||..o{ STOCK_RESERVATION : "order_id ref"
-    ORDER_RECORD ||..o{ PROMOTION_REDEMPTION : "order_id ref"
-    ORDER_RECORD ||..o{ PAYMENT_TX : "order_id ref"
-    ORDER_RECORD ||..o| SHIPMENT : "order_id ref"
+    USER_ACCOUNT ||..o{ ORDER_RECORD : "customer_id"
+    PRODUCT ||..|| INVENTORY : "product_id"
+    ORDER_RECORD ||..o{ PAYMENT_TX : "order_id"
+    ORDER_RECORD ||..o{ PROMO_REDEMPTION : "order_id"
+    ORDER_RECORD ||..o| SHIPMENT : "order_id"
+    ORDER_RECORD ||..o{ AUDIT_LOG_WORM : "correlation_id"
 ```
 
-## B.4 Canonical 10-State Order State Machine (Aligned with ADR-005)
+## B.3 Unified 10-State Order Machine (ADR-005)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING : Checkout Accepted (Price Snapshot Locked)
-    PENDING --> AWAITING_PAYMENT : Inventory & Promotion Reserved
-    PENDING --> CANCELLATION_PENDING : Partial Reservation Failed
-    PENDING --> CANCELLED : Reservation Failed (Nothing Reserved)
+    [*] --> PENDING : Checkout (Price Locked)
+    PENDING --> AWAITING_PAYMENT : Stock & Promo Reserved
+    PENDING --> CANCELLATION_PENDING : Partial Reserve Failed
+    PENDING --> CANCELLED : Reserve Failed
 
-    AWAITING_PAYMENT --> CONFIRMED : Verified PaymentSucceeded / Authorized
-    AWAITING_PAYMENT --> CANCELLATION_PENDING : PaymentFailed / TTL Expired / Cancelled
+    AWAITING_PAYMENT --> CONFIRMED : Verified Payment
+    AWAITING_PAYMENT --> CANCELLATION_PENDING : Payment Failed / TTL Expired
 
-    CONFIRMED --> PROCESSING : ShipmentCreated
-    CONFIRMED --> CANCELLATION_PENDING : Post-Confirm Cancellation
-
-    PROCESSING --> SHIPPED : ShipmentDispatched
-    PROCESSING --> CANCELLATION_PENDING : Pre-Dispatch Cancellation
-
-    SHIPPED --> DELIVERED : ShipmentDelivered
-    DELIVERED --> COMPLETED : Settlement / Return Window Closed
+    CONFIRMED --> PROCESSING : Shipment Created
+    PROCESSING --> SHIPPED : Dispatched
+    SHIPPED --> DELIVERED : Delivered
+    DELIVERED --> COMPLETED : Finalized
     COMPLETED --> [*]
 
-    CANCELLATION_PENDING --> CANCELLED : All Compensations Completed
-    CANCELLATION_PENDING --> COMPENSATION_REQUIRED : Compensation Exhausted
-
-    CANCELLED --> COMPENSATION_REQUIRED : Late Payment Auto-Refund Failed
-    COMPENSATION_REQUIRED --> CANCELLED : Audited Operator Recovery
-    COMPENSATION_REQUIRED --> CONFIRMED : Audited Operator Recovery
+    CANCELLATION_PENDING --> CANCELLED : Compensations Done
+    CANCELLATION_PENDING --> COMPENSATION_REQUIRED : Retries Exhausted
+    CANCELLED --> COMPENSATION_REQUIRED : Late-Webhook Refund Failed
 ```
 
 ---
 
 # Appendix C: To Be Determined (TBD) Tracker
 
-| ID | Item | Status / Reference |
+| ID | Open Item | Current Status |
 |---|---|---|
-| **TBD-1** | Exact maximum expected concurrent users and peak request volume | Proposed Baseline (`500` concurrent storefront users) — Final stakeholder sign-off open |
-| **TBD-2** | Exact product image and file upload formats and size limits | Open — Define during implementation (validated at Product Catalog / S3 boundary) |
-| **TBD-3** | Selected external payment provider vendor and commercial terms | Open — Architecture isolated via Microkernel adapter in Payment Service ([ADR-004](./adrs/ADR-004.md)) |
-| **TBD-4** | Selected external shipping carrier vendor and API contract | Open — Architecture isolated inside Shipping Service ([ADR-003](./adrs/ADR-003.md)) |
-| **TBD-5** | Supported currencies, countries, languages, and time zones | Open — Business stakeholder decision |
-| **TBD-6** | Tax, shipping-fee, discount stacking, cancellation, return, and refund rules | Open — Business stakeholder decision |
-| **TBD-7** | Exact inventory reservation TTL duration and stock-commit timing | Proposed Baseline (`15 min` TTL; commit on `OrderConfirmed`) — Final confirmation open ([ADR-005](./adrs/ADR-005.md)) |
-| **TBD-8** | OIDC Identity Provider vendor (e.g., Keycloak / Auth0 / Cognito) | Partially Resolved — OIDC + Asymmetric JWT/JWKS + RBAC mandated in [ADR-006](./adrs/ADR-006.md) |
-| **TBD-9** | Data retention and deletion periods per legal jurisdiction | Partially Resolved — PII minimization + KMS Crypto-Shredding defined in [ADR-006](./adrs/ADR-006.md) |
-| **TBD-10** | Availability SLA target, performance test percentile, RTO, and RPO | Proposed Baseline (`99.9%`, `p95 ≤ 1.5s`, `RTO ≤ 1h`, `RPO ≤ 5m`) — Final stakeholder sign-off open ([ADR-008](./adrs/ADR-008.md)) |
-| **TBD-11** | Notification channel vendors (AWS SES, SendGrid, Twilio) | Open — Isolated inside Notification Service ([ADR-003](./adrs/ADR-003.md)) |
-| **TBD-12** | Final service boundaries, databases, caching, and message-broker choice | **Resolved** — 11 logical services (Phase 1→2), PostgreSQL/Redis/OpenSearch/S3/WORM/OLAP, Apache Kafka + Schema Registry ([ADR-001](./adrs/ADR-001.md)–[ADR-007](./adrs/ADR-007.md)) |
-| **TBD-13** | Accessibility standard (e.g., WCAG 2.1 AA) and acceptance criteria | Open — UX / stakeholder decision |
+| **TBD-1** | Exact peak concurrent users & throughput | Proposed Baseline (`500` storefront users) — Sign-off open |
+| **TBD-2** | Exact media file formats & upload size limits | Open — Define at implementation (validated at Catalog/S3) |
+| **TBD-3** | Selected external payment provider vendor | Open — Isolated via adapter in Payment Service ([ADR-004](./adrs/ADR-004.md)) |
+| **TBD-4** | Selected external shipping carrier vendor | Open — Isolated in Shipping Service ([ADR-003](./adrs/ADR-003.md)) |
+| **TBD-5** | Supported currencies, countries, languages, time zones | Open — Business stakeholder decision |
+| **TBD-6** | Tax, shipping-fee, stacking, return & refund rules | Open — Business stakeholder decision |
+| **TBD-7** | Exact inventory reservation TTL duration | Proposed Baseline (`15 min`) — Sign-off open ([ADR-005](./adrs/ADR-005.md)) |
+| **TBD-8** | OIDC Identity Provider vendor (Keycloak/Auth0/Cognito) | Partially Resolved — OIDC + JWKS mandated ([ADR-006](./adrs/ADR-006.md)) |
+| **TBD-9** | Legal data retention periods per jurisdiction | Partially Resolved — Crypto-Shredding defined ([ADR-006](./adrs/ADR-006.md)) |
+| **TBD-10** | Final SLA uptime, latency percentile, RTO & RPO | Proposed Baseline (`99.9%`, `p95 ≤ 1.5s`, `1h/5m`) — Sign-off open |
+| **TBD-11** | Email/SMS notification vendor (SES/SendGrid/Twilio) | Open — Isolated in Notification Service |
+| **TBD-12** | Service boundaries, DBs, cache & message broker | **Resolved** — 11 services, Polyglot DB/Redis, Kafka ([ADR-001](./adrs/ADR-001.md)–[ADR-007](./adrs/ADR-007.md)) |
+| **TBD-13** | Accessibility standard (e.g., WCAG 2.1 AA) | Open — UX / stakeholder decision |
 | **TBD-14** | Whether guest checkout is supported | Open — Business stakeholder decision |
-| **TBD-15** | Whether reviews, wishlists, recommendations, and loyalty features are in scope | Deferred to Phase 2+ Backlog |
+| **TBD-15** | Reviews, wishlists, recommendations, loyalty | Deferred to Phase 2+ Backlog |
 
 ---
 
 # Appendix D: Requirements Traceability Matrix (RTM)
 
-| Requirement Group / IDs | Business Capability | Owning Service(s) | Governing ADRs | Primary Verification Method |
-|---|---|---|---|---|
-| `FR-1.1`–`FR-1.8`, `QAS-4` | AuthN, 4-Role RBAC & Access Audit | User & Auth, API Gateway, Audit | ADR-003, ADR-006, ADR-008 | Automated RBAC/IDOR Security Suite |
-| `FR-2.1`–`FR-2.9`, `QAS-1` | Catalog, Base Price, Media & `< 2s` Search | Product Catalog (PG + OpenSearch + Redis + S3/CDN) | ADR-003, ADR-007 | k6 Load Test (`p95 ≤ 1.5s`) + Integration |
-| `FR-3.1`–`FR-3.12`, `BR-3` | Cart, Price-Drift Check & Cart Clearing | Shopping Cart, Order Management | ADR-003, ADR-005, ADR-007 | Integration & Event Deduplication Tests |
-| `FR-4.1`–`FR-4.10`, `BR-6` | Order Lifecycle, Saga, OCC & Idempotency | Order Management | ADR-001, ADR-002, ADR-005, ADR-006 | Unit State-Matrix + Concurrency + IDOR Tests |
-| `FR-5.1`–`FR-5.10`, `QAS-3` | External Payments, Webhooks & Late Refund | Payment, Order Management | ADR-004, ADR-005, ADR-006 | Webhook HMAC Tamper + Chaos Timeout/Late-Webhook Tests |
-| `FR-6.1`–`FR-6.8`, `QAS-2` | Oversell-Proof Stock & TTL Reservations | Inventory | ADR-003, ADR-005, ADR-007 | 100-Thread Flash-Sale Concurrency Test (`0` oversells) |
-| `FR-7.1`–`FR-7.7`, `BR-9` | Promotions, Atomic Quota & Rollback | Promotion | ADR-003, ADR-005 | Concurrent Redemption & Compensation Tests |
-| `FR-8.1`–`FR-8.6` | Post-Confirmation Shipping & Tracking | Shipping | ADR-002, ADR-003, ADR-005 | Post-`OrderConfirmed` Event & Carrier Webhook Tests |
-| `FR-9.1`–`FR-9.6` | Async Notifications & Fault Isolation | Notification | ADR-002, ADR-003, ADR-008 | Chaos Outage Test (`0%` Checkout Impact) |
-| `FR-10.1`–`FR-10.9`, `QAS-5` | Immutable WORM Audit & OLAP BI Reports | Audit (WORM), Reporting & Analytics (OLAP) | ADR-003, ADR-006, ADR-007 | Immutability Role Check + Crypto-Shredding Drill |
-| `NFR-1.*`–`NFR-4.*`, `QAS-6` | SLOs, Observability, CI/CD & PITR Recovery | Platform / All Services | ADR-001, ADR-006, ADR-007, ADR-008 | Contract/Schema CI, Canary Rollback & PITR Restore Drills |
+| Requirements | Owning Service(s) | ADRs | Verification |
+|---|---|---|---|
+| `FR-1.1`–`1.8`, `QAS-4` | User & Auth, API Gateway, Audit | ADR-003, 006, 008 | RBAC / IDOR Security Suite |
+| `FR-2.1`–`2.9`, `QAS-1` | Product Catalog (PG + OpenSearch + Redis + S3) | ADR-003, 007 | k6 Load Test (`p95 ≤ 1.5s`) |
+| `FR-3.1`–`3.12`, `BR-3` | Shopping Cart, Order Management | ADR-003, 005, 007 | Integration & Deduplication |
+| `FR-4.1`–`4.10`, `BR-6` | Order Management | ADR-001, 002, 005, 006 | State-Matrix + OCC + IDOR |
+| `FR-5.1`–`5.10`, `QAS-3` | Payment, Order Management | ADR-004, 005, 006 | HMAC Tamper + Chaos Drills |
+| `FR-6.1`–`6.8`, `QAS-2` | Inventory | ADR-003, 005, 007 | 100-Thread Concurrency Test |
+| `FR-7.1`–`7.7`, `BR-9` | Promotion | ADR-003, 005 | Quota & Rollback Tests |
+| `FR-8.1`–`8.6` | Shipping | ADR-002, 003, 005 | Post-Confirm & Webhook Tests |
+| `FR-9.1`–`9.6` | Notification | ADR-002, 003, 008 | Chaos Outage Isolation Test |
+| `FR-10.1`–`10.9`, `QAS-5` | Audit (WORM), Reporting (OLAP) | ADR-003, 006, 007 | WORM + Crypto-Shredding Drill |
+| `NFR-1.*`–`4.*`, `QAS-6` | Platform / All Services | ADR-001, 006, 007, 008 | Contract CI, Canary & PITR |
