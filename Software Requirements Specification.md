@@ -5,7 +5,7 @@ title: "Software Requirements Specification — E-Commerce System"
 # Software Requirements Specification (SRS)
 ### E-Commerce System — Distributed Architecture Baseline
 
-> **Version:** 3.2 (Illustrated Baseline) &nbsp;|&nbsp; **Standard:** ISO/IEC/IEEE 29148:2018 &nbsp;|&nbsp; **Date:** 03-12-2026  
+> **Version:** 3.2 &nbsp;|&nbsp; **Standard:** ISO/IEC/IEEE 29148:2018 &nbsp;|&nbsp; **Date:** 03-12-2026  
 > **Authors:** Lin Huaqian (`I1GQCU`), Hossain Md Imran (`M07JVN`), Mammadov Yusif (`OFH5KL`)  
 > **Institution:** University of Debrecen — *Advanced Software Architecture Patterns*
 
