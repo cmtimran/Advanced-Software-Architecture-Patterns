@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="780" fill="#f8fafc" rx="12"/>
+  <rect x="14" y="14" width="1252" height="752" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Hybrid Event-Driven Architecture (Mediator + Broker Topology)</text>
+  <text x="640" y="69" text-anchor="middle" font-size="12.5" fill="#64748b">Mandatory Transactional Outbox (Debezium CDC) • Apache Kafka + Schema Registry • Partition Ordering • Retry &amp; Dead-Letter Topics</text>
+
+  <!-- Security Boundary Banner -->
+  <rect x="40" y="88" width="1200" height="36" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.3"/>
+  <text x="640" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Zero-Trust Rule (ADR-006): Web/Mobile Clients NEVER publish directly to Kafka — All external requests enter via HTTPS API Gateway → Services</text>
+
+  <!-- Column 1: Event Producers + Outbox (Left) -->
+  <rect x="40" y="144" width="320" height="476" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="200" y="169" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e3a8a">EVENT PRODUCERS (Private Subnets)</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11" fill="#3b82f6">Local ACID Write + Outbox Table → Debezium CDC</text>
+
+  <g filter="url(#sh)">
+    <rect x="58" y="202" width="284" height="76" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="200" y="224" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350f">Order Management (Mediator / Saga)</text>
+    <text x="200" y="242" text-anchor="middle" font-size="10.5" fill="#475569">Emits: OrderCreated, *ReservationRequested,</text>
+    <text x="200" y="257" text-anchor="middle" font-size="10.5" fill="#475569">OrderConfirmed, *ReleaseRequested, LateRefund</text>
+    <text x="200" y="272" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">PostgreSQL ACID + Outbox CDC</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="58" y="294" width="284" height="70" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="200" y="316" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Inventory &amp; Promotion Services</text>
+    <text x="200" y="334" text-anchor="middle" font-size="10.5" fill="#475569">Emits: InventoryReserved / Failed / Released,</text>
+    <text x="200" y="349" text-anchor="middle" font-size="10.5" fill="#475569">PromotionReserved / Released, AvailabilityChanged</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="58" y="380" width="284" height="70" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="200" y="402" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4c1d95">Payment Service (Webhook Boundary)</text>
+    <text x="200" y="420" text-anchor="middle" font-size="10.5" fill="#475569">Verifies Signed Provider Webhook → Outbox:</text>
+    <text x="200" y="435" text-anchor="middle" font-size="10.5" fill="#475569">PaymentSucceeded / Authorized / Failed / Refunded</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="58" y="466" width="284" height="64" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="200" y="488" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">Catalog, Shipping &amp; User Auth</text>
+    <text x="200" y="505" text-anchor="middle" font-size="10.5" fill="#475569">ProductChanged, ShipmentDispatched / Delivered,</text>
+    <text x="200" y="520" text-anchor="middle" font-size="10.5" fill="#475569">Auth/Security Events (Local WAL Buffer)</text>
+  </g>
+
+  <rect x="58" y="546" width="284" height="58" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="200" y="567" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Zero Dual-Write Guarantee</text>
+  <text x="200" y="584" text-anchor="middle" font-size="10.5" fill="#1e3a8a">Domain write + outbox_events commit atomically;</text>
+  <text x="200" y="597" text-anchor="middle" font-size="10.5" fill="#1e3a8a">Debezium CDC streams WAL reliably to Kafka.</text>
+
+  <!-- Column 2: Apache Kafka Event Streaming Backbone (Center) -->
+  <rect x="415" y="144" width="446" height="476" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
+  <text x="638" y="172" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fef3c7">APACHE KAFKA EVENT BACKBONE</text>
+  <text x="638" y="191" text-anchor="middle" font-size="11" fill="#94a3b8">mTLS Encryption • Least-Privilege Topic ACLs • PII-Minimized Payloads</text>
+
+  <!-- Schema Registry Box -->
+  <rect x="438" y="206" width="400" height="54" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="638" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#7dd3fc">Schema Registry (Avro / JSON Schema)</text>
+  <text x="638" y="246" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Enforces BACKWARD Compatibility + Standard Event Envelope (v1)</text>
+
+  <!-- Partitioned Topics -->
+  <rect x="438" y="274" width="400" height="196" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="638" y="295" text-anchor="middle" font-size="12" font-weight="700" fill="#fde68a">Ordered Partitioned Topics (Durable Log + Replay)</text>
+
+  <rect x="454" y="308" width="368" height="32" rx="5" fill="#334155"/>
+  <text x="466" y="328" font-size="11" font-weight="600" fill="#ffffff">order.events.v1</text>
+  <text x="810" y="328" text-anchor="end" font-size="10.5" fill="#fbbf24">Key: orderId • Mediator + Fan-out</text>
+
+  <rect x="454" y="346" width="368" height="32" rx="5" fill="#334155"/>
+  <text x="466" y="366" font-size="11" font-weight="600" fill="#ffffff">inventory.commands / events.v1</text>
+  <text x="810" y="366" text-anchor="end" font-size="10.5" fill="#fbbf24">Key: orderId / productId</text>
+
+  <rect x="454" y="384" width="368" height="32" rx="5" fill="#334155"/>
+  <text x="466" y="404" font-size="11" font-weight="600" fill="#ffffff">payment.events.v1 &amp; promo.events.v1</text>
+  <text x="810" y="404" text-anchor="end" font-size="10.5" fill="#fbbf24">Key: orderId • Strict Ordering</text>
+
+  <rect x="454" y="422" width="368" height="32" rx="5" fill="#334155"/>
+  <text x="466" y="442" font-size="11" font-weight="600" fill="#ffffff">catalog.sync.v1 &amp; audit.security.v1</text>
+  <text x="810" y="442" text-anchor="end" font-size="10.5" fill="#fbbf24">Compacted / Retained</text>
+
+  <!-- Retry & DLT -->
+  <rect x="438" y="484" width="400" height="118" rx="8" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+  <text x="638" y="506" text-anchor="middle" font-size="12" font-weight="700" fill="#fecaca">Resilient Failure Handling (Non-Blocking)</text>
+  <text x="638" y="527" text-anchor="middle" font-size="11" fill="#fca5a5">Transient Error → *.retry.1m → *.retry.5m → *.retry.30m</text>
+  <text x="638" y="547" text-anchor="middle" font-size="11" fill="#fca5a5">Poison Pill / Exhausted → Dead-Letter Topic (*.dlt)</text>
+  <text x="638" y="569" text-anchor="middle" font-size="10.5" fill="#fde68a">Alerts OpenTelemetry/SRE + Audited Idempotent Replay Tooling</text>
+  <text x="638" y="588" text-anchor="middle" font-size="10" fill="#e2e8f0">(Never blocks healthy partition consumers)</text>
+
+  <!-- Column 3: Idempotent Consumers (Right) -->
+  <rect x="916" y="144" width="324" height="476" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="1078" y="169" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14532d">IDEMPOTENT CONSUMERS</text>
+  <text x="1078" y="186" text-anchor="middle" font-size="11" fill="#16a34a">Deduplicated by eventId • Consumer Group Scaling</text>
+
+  <g filter="url(#sh)">
+    <rect x="934" y="202" width="288" height="72" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="1078" y="224" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350f">Order Saga Orchestrator (Mediator)</text>
+    <text x="1078" y="242" text-anchor="middle" font-size="10.5" fill="#475569">Consumes Reserved / Payment / Shipment results;</text>
+    <text x="1078" y="257" text-anchor="middle" font-size="10.5" fill="#475569">OCC version check + Compensation dispatch</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="934" y="288" width="288" height="72" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="1078" y="310" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">Post-Confirm Fan-Out (Broker Style)</text>
+    <text x="1078" y="328" text-anchor="middle" font-size="10.5" fill="#475569">• Inventory: Commit Stock • Shipping: Create Label</text>
+    <text x="1078" y="343" text-anchor="middle" font-size="10.5" fill="#475569">• Shopping Cart: Clear Cart • Notification: Email</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="934" y="374" width="288" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="1078" y="396" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">Catalog CQRS Indexer &amp; Cache</text>
+    <text x="1078" y="414" text-anchor="middle" font-size="10.5" fill="#475569">Consumes Product, Stock &amp; Promo changes;</text>
+    <text x="1078" y="429" text-anchor="middle" font-size="10.5" fill="#475569">updates OpenSearch + invalidates Redis keys</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="934" y="460" width="288" height="72" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="1078" y="482" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4c1d95">Audit (WORM) &amp; Reporting (OLAP)</text>
+    <text x="1078" y="500" text-anchor="middle" font-size="10.5" fill="#475569">Independent consumer groups: immutable logs</text>
+    <text x="1078" y="515" text-anchor="middle" font-size="10.5" fill="#475569">and replayable ClickHouse sales projections</text>
+  </g>
+
+  <rect x="934" y="546" width="288" height="58" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="1078" y="567" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">At-Least-Once + Idempotent Processing</text>
+  <text x="1078" y="584" text-anchor="middle" font-size="10.5" fill="#14532d">Every consumer records processed eventIds;</text>
+  <text x="1078" y="597" text-anchor="middle" font-size="10.5" fill="#14532d">safe against duplicates &amp; out-of-order replay.</text>
+
+  <!-- Connecting Arrows -->
+  <path d="M 360 240 L 411 240" stroke="#d97706" stroke-width="2.2" marker-end="url(#ar-amber)"/>
+  <path d="M 360 329 L 411 329" stroke="#d97706" stroke-width="2.2" marker-end="url(#ar-amber)"/>
+  <path d="M 360 415 L 411 415" stroke="#d97706" stroke-width="2.2" marker-end="url(#ar-amber)"/>
+  <path d="M 360 498 L 411 498" stroke="#d97706" stroke-width="2.2" marker-end="url(#ar-amber)"/>
+
+  <path d="M 861 238 L 912 238" stroke="#16a34a" stroke-width="2.2" marker-end="url(#ar-green)"/>
+  <path d="M 861 324 L 912 324" stroke="#16a34a" stroke-width="2.2" marker-end="url(#ar-green)"/>
+  <path d="M 861 410 L 912 410" stroke="#16a34a" stroke-width="2.2" marker-end="url(#ar-green)"/>
+  <path d="M 861 496 L 912 496" stroke="#16a34a" stroke-width="2.2" marker-end="url(#ar-green)"/>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="40" y="642" width="1200" height="106" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="640" y="666" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Why Hybrid Mediator + Broker Topology Beats Pure Broker Choreography</text>
+
+  <rect x="60" y="680" width="370" height="54" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="245" y="700" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">1. Mediator Topology (Checkout Saga)</text>
+  <text x="245" y="718" text-anchor="middle" font-size="10.5" fill="#78350f">Gated order: Reserve → Pay → Confirm; clean rollback</text>
+
+  <rect x="455" y="680" width="370" height="54" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="640" y="700" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">2. Broker Topology (Post-Confirm Fan-Out)</text>
+  <text x="640" y="718" text-anchor="middle" font-size="10.5" fill="#14532d">Zero coupling: add new consumers without touching Order</text>
+
+  <rect x="850" y="680" width="370" height="54" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="1035" y="700" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">3. Replayable Kafka Log (vs. RabbitMQ)</text>
+  <text x="1035" y="718" text-anchor="middle" font-size="10.5" fill="#1e3a8a">Rebuild OpenSearch CQRS &amp; ClickHouse OLAP anytime</text>
+</svg>

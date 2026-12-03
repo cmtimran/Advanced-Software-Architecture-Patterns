@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="m-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <filter id="sd" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="800" fill="#f8fafc" rx="12"/>
+  <rect x="14" y="14" width="1252" height="772" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Multi-Layer Caching &amp; Polyglot Data Architecture (ADR-007)</text>
+  <text x="640" y="69" text-anchor="middle" font-size="12.5" fill="#64748b">Sub-2s Storefront Reads (CQRS + Redis + CDN) • Zero Oversell ACID Writes (Never-Cache Zone) • Isolated Audit &amp; OLAP Stores</text>
+
+  <!-- TOP LANE: FAST READ PATH (CACHED + CQRS) -->
+  <rect x="36" y="92" width="1208" height="266" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="56" y="117" font-size="13.5" font-weight="700" fill="#1e3a8a">HIGH-THROUGHPUT READ PATH (90%+ Traffic: Browse, Search, Filter, Product Details — Target: p95 ≤ 1.5s)</text>
+
+  <!-- L0 Client -->
+  <g filter="url(#sd)">
+    <rect x="54" y="138" width="160" height="94" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="134" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Storefront Client</text>
+    <text x="134" y="184" text-anchor="middle" font-size="10.5" fill="#475569">HTTP Cache-Control</text>
+    <text x="134" y="200" text-anchor="middle" font-size="10.5" fill="#475569">&amp; ETag Headers</text>
+    <text x="134" y="220" text-anchor="middle" font-size="10" font-weight="600" fill="#2563eb">Browser Cache</text>
+  </g>
+
+  <!-- L1 CDN -->
+  <g filter="url(#sd)">
+    <rect x="254" y="138" width="184" height="94" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="346" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">L1: Edge CDN + S3</text>
+    <text x="346" y="182" text-anchor="middle" font-size="10.5" fill="#475569">Product Images &amp; Static UI</text>
+    <text x="346" y="198" text-anchor="middle" font-size="10.5" fill="#475569">Pre-signed S3 Uploads</text>
+    <text x="346" y="218" text-anchor="middle" font-size="10" font-weight="600" fill="#0284c7">Latency: ~10–30 ms</text>
+  </g>
+
+  <!-- L2 Gateway -->
+  <g filter="url(#sd)">
+    <rect x="478" y="138" width="204" height="94" rx="8" fill="#0f172a" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="580" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">L2: API Gateway / BFF</text>
+    <text x="580" y="182" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Local JWKS Public Key Cache</text>
+    <text x="580" y="198" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Redis Token-Bucket Rate Limit</text>
+    <text x="580" y="218" text-anchor="middle" font-size="10" font-weight="600" fill="#93c5fd">Zero Auth SPOF</text>
+  </g>
+
+  <!-- L3 Redis -->
+  <g filter="url(#sd)">
+    <rect x="722" y="138" width="234" height="94" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="839" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">L3: Redis 7+ Cluster</text>
+    <text x="839" y="182" text-anchor="middle" font-size="10.5" fill="#475569">Hot Products, Carts (HASH + TTL),</text>
+    <text x="839" y="198" text-anchor="middle" font-size="10.5" fill="#475569">Idempotency Keys &amp; Token Denylist</text>
+    <text x="839" y="218" text-anchor="middle" font-size="10" font-weight="600" fill="#dc2626">Latency: &lt; 2 ms • HA Multi-AZ</text>
+  </g>
+
+  <!-- L4 OpenSearch CQRS -->
+  <g filter="url(#sd)">
+    <rect x="996" y="138" width="228" height="94" rx="8" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+    <text x="1110" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#0e7490">L4: OpenSearch (CQRS)</text>
+    <text x="1110" y="182" text-anchor="middle" font-size="10.5" fill="#475569">Full-Text Search, Facets, Sort;</text>
+    <text x="1110" y="198" text-anchor="middle" font-size="10.5" fill="#475569">Denormalized Product+Stock+Promo</text>
+    <text x="1110" y="218" text-anchor="middle" font-size="10" font-weight="600" fill="#0891b2">Zero Cross-Service Joins</text>
+  </g>
+
+  <!-- Read Path Arrows -->
+  <path d="M 214 185 L 250 185" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+  <path d="M 438 185 L 474 185" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+  <path d="M 682 185 L 718 185" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+  <path d="M 956 185 L 992 185" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+  <text x="974" y="176" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1d4ed8">Miss</text>
+
+  <!-- Cache Defenses Strip -->
+  <rect x="54" y="250" width="1170" height="92" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="640" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Production Cache Resilience &amp; Invalidation Defenses</text>
+
+  <rect x="72" y="284" width="270" height="46" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="207" y="303" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Event-Driven Invalidation</text>
+  <text x="207" y="320" text-anchor="middle" font-size="10" fill="#334155">Kafka Product/Promo events + 60–300s TTL</text>
+
+  <rect x="360" y="284" width="270" height="46" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="495" y="303" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Anti-Stampede (Thundering Herd)</text>
+  <text x="495" y="320" text-anchor="middle" font-size="10" fill="#334155">Single-Flight Mutex Lock + ±15% TTL Jitter</text>
+
+  <rect x="648" y="284" width="270" height="46" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="783" y="303" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Anti-Penetration Defense</text>
+  <text x="783" y="320" text-anchor="middle" font-size="10" fill="#334155">30s Null-Value Caching + Bloom Filter</text>
+
+  <rect x="936" y="284" width="270" height="46" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="1071" y="303" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Anti-Avalanche Fallback</text>
+  <text x="1071" y="320" text-anchor="middle" font-size="10" fill="#334155">Staggered TTLs + OpenSearch Circuit Breaker</text>
+
+  <!-- MIDDLE BAR: KAFKA ASYNC SYNC -->
+  <rect x="260" y="380" width="760" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="640" y="409" text-anchor="middle" font-size="13" font-weight="700" fill="#fef3c7">Apache Kafka CDC Sync: Authoritative PostgreSQL Writes → Async CQRS Index, Cache Invalidation, Audit &amp; OLAP</text>
+
+  <!-- Sync Arrows between Bottom Writes, Kafka, and Top Read Layer -->
+  <path d="M 839 380 L 839 346" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#m-amber)"/>
+  <path d="M 1110 404 L 1110 346" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#m-amber)"/>
+  <path d="M 1020 404 L 1110 404" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+
+  <!-- BOTTOM LANE: STRICT ACID WRITE PATH (NEVER-CACHE ZONE) + SPECIALIZED STORES -->
+  <rect x="36" y="454" width="760" height="308" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.8"/>
+  <text x="56" y="480" font-size="13.5" font-weight="700" fill="#991b1b">STRICT "NEVER-CACHE" TRANSACTIONAL ZONE (Authoritative PostgreSQL 16+ ACID)</text>
+  <text x="56" y="498" font-size="11" fill="#b91c1c">Checkout, Stock Deduction, Coupon Quota &amp; Payment Verification ALWAYS hit authoritative ACID stores</text>
+
+  <g filter="url(#sd)">
+    <rect x="56" y="514" width="228" height="104" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="170" y="538" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Order &amp; Payment DBs</text>
+    <text x="170" y="558" text-anchor="middle" font-size="10.5" fill="#475569">• Immutable Price Snapshots</text>
+    <text x="170" y="574" text-anchor="middle" font-size="10.5" fill="#475569">• OCC Locking (version col)</text>
+    <text x="170" y="590" text-anchor="middle" font-size="10.5" fill="#475569">• Unique Idempotency Keys</text>
+    <text x="170" y="608" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">PostgreSQL 16+ + Outbox</text>
+  </g>
+
+  <g filter="url(#sd)">
+    <rect x="302" y="514" width="228" height="104" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="416" y="538" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Inventory &amp; Promo DBs</text>
+    <text x="416" y="558" text-anchor="middle" font-size="10.5" fill="#475569">• Atomic UPDATE avail &gt;= qty</text>
+    <text x="416" y="574" text-anchor="middle" font-size="10.5" fill="#475569">• Zero Oversell Guarantee</text>
+    <text x="416" y="590" text-anchor="middle" font-size="10.5" fill="#475569">• Coupon Cap &amp; TTL Rollback</text>
+    <text x="416" y="608" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">PostgreSQL 16+ + Outbox</text>
+  </g>
+
+  <g filter="url(#sd)">
+    <rect x="548" y="514" width="228" height="104" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="662" y="538" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">User, Catalog &amp; Ship DBs</text>
+    <text x="662" y="558" text-anchor="middle" font-size="10.5" fill="#475569">• Authoritative Base Prices</text>
+    <text x="662" y="574" text-anchor="middle" font-size="10.5" fill="#475569">• RBAC Roles &amp; Credentials</text>
+    <text x="662" y="590" text-anchor="middle" font-size="10.5" fill="#475569">• Carrier Tracking Records</text>
+    <text x="662" y="608" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">PostgreSQL 16+ (PITR WAL)</text>
+  </g>
+
+  <rect x="56" y="636" width="720" height="106" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="416" y="660" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Why PostgreSQL Wins Over MongoDB / Shared MySQL for Core Commerce</text>
+  <text x="416" y="682" text-anchor="middle" font-size="10.8" fill="#334155">1. True ACID + Row-Level / Optimistic Locking prevents flash-sale overselling and double-charges.</text>
+  <text x="416" y="702" text-anchor="middle" font-size="10.8" fill="#334155">2. Same-transaction Outbox + Native WAL Logical Replication integrates cleanly with Debezium CDC.</text>
+  <text x="416" y="722" text-anchor="middle" font-size="10.8" fill="#334155">3. Database-per-Service isolation prevents cross-table locks &amp; enables independent Phase 2 scaling.</text>
+
+  <!-- Arrow from PostgreSQL Outbox UP to Kafka -->
+  <path d="M 416 454 L 416 432" stroke="#d97706" stroke-width="2.2" marker-end="url(#m-amber)"/>
+
+  <!-- BOTTOM RIGHT: COMPLIANCE & ANALYTICS STORES -->
+  <rect x="818" y="454" width="426" height="308" rx="10" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.6"/>
+  <text x="1031" y="480" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4c1d95">ISOLATED COMPLIANCE &amp; OLAP STORES</text>
+  <text x="1031" y="498" text-anchor="middle" font-size="11" fill="#6d28d9">Zero Analytical Load on Live Checkout Databases</text>
+
+  <g filter="url(#sd)">
+    <rect x="840" y="514" width="382" height="106" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+    <text x="1031" y="538" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">Audit Service (Immutable WORM)</text>
+    <text x="1031" y="558" text-anchor="middle" font-size="10.5" fill="#475569">Append-Only PostgreSQL (No UPDATE/DELETE) + S3 Object Lock</text>
+    <text x="1031" y="576" text-anchor="middle" font-size="10.5" fill="#475569">PII Tokenization &amp; KMS Crypto-Shredding for GDPR Erasure</text>
+    <text x="1031" y="596" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Satisfies SRS FR-10.7 &amp; Section 6.2</text>
+  </g>
+
+  <g filter="url(#sd)">
+    <rect x="840" y="636" width="382" height="106" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="1031" y="660" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Reporting &amp; Analytics (ClickHouse / OLAP)</text>
+    <text x="1031" y="680" text-anchor="middle" font-size="10.5" fill="#475569">Columnar Aggregations: Sales, Revenue, Stock Turnover, Payments</text>
+    <text x="1031" y="698" text-anchor="middle" font-size="10.5" fill="#475569">Rebuilt anytime via Kafka Log Replay without touching OLTP DBs</text>
+    <text x="1031" y="718" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">Satisfies SRS FR-10.8 &amp; FR-10.9</text>
+  </g>
+
+  <!-- Arrow from Kafka DOWN to Audit & OLAP -->
+  <path d="M 960 428 L 960 450" stroke="#16a34a" stroke-width="2.2" marker-end="url(#m-green)"/>
+</svg>

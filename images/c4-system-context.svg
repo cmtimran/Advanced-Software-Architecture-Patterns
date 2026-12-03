@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 680" width="1160" height="680" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1160" height="680" fill="#f8fafc" rx="12"/>
+  <rect x="16" y="16" width="1128" height="648" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+
+  <!-- Header -->
+  <text x="580" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">C4 Level 1: System Context Diagram — E-Commerce System</text>
+  <text x="580" y="76" text-anchor="middle" font-size="13" fill="#64748b">Aligned with SRS v2.0 &amp; ADR-001 through ADR-007 (All external ingress via HTTPS API Gateway)</text>
+
+  <!-- Top Row: Actors (5 User Classes) -->
+  <!-- Guest Customer -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="110" width="195" height="92" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+    <text x="137" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Guest Customer</text>
+    <text x="137" y="156" text-anchor="middle" font-size="11.5" fill="#334155">Browses, searches,</text>
+    <text x="137" y="172" text-anchor="middle" font-size="11.5" fill="#334155">filters products &amp; cart</text>
+    <text x="137" y="191" text-anchor="middle" font-size="10.5" fill="#2563eb" font-weight="600">[Storefront Web / Mobile]</text>
+  </g>
+
+  <!-- Registered Customer -->
+  <g filter="url(#shadow)">
+    <rect x="260" y="110" width="205" height="92" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="362" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Registered Customer</text>
+    <text x="362" y="156" text-anchor="middle" font-size="11.5" fill="#334155">Cart, checkout, online pay,</text>
+    <text x="362" y="172" text-anchor="middle" font-size="11.5" fill="#334155">order history &amp; tracking</text>
+    <text x="362" y="191" text-anchor="middle" font-size="10.5" fill="#2563eb" font-weight="600">[Role: CUSTOMER]</text>
+  </g>
+
+  <!-- Administrator -->
+  <g filter="url(#shadow)">
+    <rect x="490" y="110" width="195" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="587" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">Administrator</text>
+    <text x="587" y="156" text-anchor="middle" font-size="11.5" fill="#334155">Products, prices, stock,</text>
+    <text x="587" y="172" text-anchor="middle" font-size="11.5" fill="#334155">promotions, orders, reports</text>
+    <text x="587" y="191" text-anchor="middle" font-size="10.5" fill="#b45309" font-weight="600">[Role: ADMIN • Admin Portal]</text>
+  </g>
+
+  <!-- Support Staff -->
+  <g filter="url(#shadow)">
+    <rect x="710" y="110" width="200" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="810" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">Customer Support</text>
+    <text x="810" y="156" text-anchor="middle" font-size="11.5" fill="#334155">Assists customers, views</text>
+    <text x="810" y="172" text-anchor="middle" font-size="11.5" fill="#334155">permitted order/payment info</text>
+    <text x="810" y="191" text-anchor="middle" font-size="10.5" fill="#b45309" font-weight="600">[Role: SUPPORT]</text>
+  </g>
+
+  <!-- System Operator -->
+  <g filter="url(#shadow)">
+    <rect x="935" y="110" width="185" height="92" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
+    <text x="1027" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">System Operator</text>
+    <text x="1027" y="156" text-anchor="middle" font-size="11.5" fill="#334155">Monitoring, deployments,</text>
+    <text x="1027" y="172" text-anchor="middle" font-size="11.5" fill="#334155">backups, saga recovery</text>
+    <text x="1027" y="191" text-anchor="middle" font-size="10.5" fill="#6d28d9" font-weight="600">[Role: OPERATOR]</text>
+  </g>
+
+  <!-- Center System Box -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="275" width="580" height="145" rx="14" fill="#0f172a" stroke="#1e40af" stroke-width="2.5"/>
+    <text x="580" y="308" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff">E-Commerce Platform</text>
+    <text x="580" y="330" text-anchor="middle" font-size="12.5" fill="#93c5fd">[Software System • Microservices + Event-Driven Saga]</text>
+    <text x="580" y="356" text-anchor="middle" font-size="12" fill="#e2e8f0">API Gateway/BFF • 11 Logical Business Services • Database-per-Service</text>
+    <text x="580" y="376" text-anchor="middle" font-size="12" fill="#e2e8f0">Apache Kafka + Schema Registry • CQRS Catalog Search (OpenSearch + Redis)</text>
+    <text x="580" y="396" text-anchor="middle" font-size="11.5" fill="#94a3b8">TLS 1.3 Edge • OIDC/JWT RBAC • Internal mTLS • Mandatory Transactional Outbox</text>
+  </g>
+
+  <!-- Arrows from Actors to System -->
+  <path d="M 137 202 L 137 240 L 390 240 L 390 273" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 362 202 L 362 232 L 470 232 L 470 273" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 587 202 L 587 273" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 810 202 L 810 232 L 690 232 L 690 273" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 1027 202 L 1027 240 L 770 240 L 770 273" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <rect x="492" y="228" width="190" height="22" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="587" y="243" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">HTTPS / TLS 1.3 + JWT Auth</text>
+
+  <!-- Bottom Row: External Systems (4 Providers) -->
+  <!-- Payment Provider -->
+  <g filter="url(#shadow)">
+    <rect x="45" y="510" width="245" height="115" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+    <text x="167" y="536" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">External Payment Provider</text>
+    <text x="167" y="555" text-anchor="middle" font-size="11" fill="#64748b">[External System • e.g., Stripe / Adyen]</text>
+    <text x="167" y="577" text-anchor="middle" font-size="11.5" fill="#334155">Hosted checkout, card tokenization,</text>
+    <text x="167" y="593" text-anchor="middle" font-size="11.5" fill="#334155">authorize/capture/refund, signed</text>
+    <text x="167" y="609" text-anchor="middle" font-size="11.5" fill="#334155">server-to-server webhooks (ADR-004)</text>
+  </g>
+
+  <!-- Shipping Provider -->
+  <g filter="url(#shadow)">
+    <rect x="320" y="510" width="245" height="115" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+    <text x="442" y="536" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">External Shipping Provider</text>
+    <text x="442" y="555" text-anchor="middle" font-size="11" fill="#64748b">[External System • Carrier API]</text>
+    <text x="442" y="577" text-anchor="middle" font-size="11.5" fill="#334155">Shipment creation, label generation,</text>
+    <text x="442" y="593" text-anchor="middle" font-size="11.5" fill="#334155">tracking numbers &amp; delivery status</text>
+    <text x="442" y="609" text-anchor="middle" font-size="11.5" fill="#334155">webhooks (post-OrderConfirmed only)</text>
+  </g>
+
+  <!-- Notification Provider -->
+  <g filter="url(#shadow)">
+    <rect x="595" y="510" width="245" height="115" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+    <text x="717" y="536" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Notification Providers</text>
+    <text x="717" y="555" text-anchor="middle" font-size="11" fill="#64748b">[External System • Email / SMS]</text>
+    <text x="717" y="577" text-anchor="middle" font-size="11.5" fill="#334155">Order confirmations, payment &amp;</text>
+    <text x="717" y="593" text-anchor="middle" font-size="11.5" fill="#334155">shipping alerts, account recovery,</text>
+    <text x="717" y="609" text-anchor="middle" font-size="11.5" fill="#334155">delivery status callbacks</text>
+  </g>
+
+  <!-- Object Storage / CDN & KMS -->
+  <g filter="url(#shadow)">
+    <rect x="870" y="510" width="245" height="115" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+    <text x="992" y="536" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Cloud Storage, CDN &amp; KMS</text>
+    <text x="992" y="555" text-anchor="middle" font-size="11" fill="#64748b">[External Cloud Infrastructure]</text>
+    <text x="992" y="577" text-anchor="middle" font-size="11.5" fill="#334155">Product media CDN, WORM Audit</text>
+    <text x="992" y="593" text-anchor="middle" font-size="11.5" fill="#334155">archival, Secrets Manager &amp; per-user</text>
+    <text x="992" y="609" text-anchor="middle" font-size="11.5" fill="#334155">KMS keys for GDPR Crypto-Shredding</text>
+  </g>
+
+  <!-- Arrows from System to External Systems -->
+  <path d="M 380 420 L 380 462 L 167 462 L 167 508" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="242" y="454" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">HTTPS API &amp; Signed Webhooks</text>
+
+  <path d="M 510 420 L 510 478 L 442 478 L 442 508" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="458" y="472" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Carrier API / Tracking</text>
+
+  <path d="M 650 420 L 650 478 L 717 478 L 717 508" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="705" y="472" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Async Email / SMS</text>
+
+  <path d="M 780 420 L 780 462 L 992 462 L 992 508" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="905" y="454" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Pre-signed Media / KMS / WORM</text>
+</svg>
