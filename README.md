@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This repository documents the **ISO/IEC/IEEE 29148:2018** Software Requirements Specification (**SRS v3.0**), **8 Accepted Architecture Decision Records (ADR-001–ADR-008)**, comparative architectural pattern trade-off analysis, API/Kafka event contracts, and 5 visual architecture diagrams for a production-grade **E-Commerce System**.
+This repository documents the **ISO/IEC/IEEE 29148:2018** Software Requirements Specification (**SRS v3.2**), **8 Accepted Architecture Decision Records (ADR-001–ADR-008)**, comparative architectural pattern trade-off analysis, API/Kafka event contracts, 5 visual architecture diagrams, and an executive **13-slide presentation deck** for a production-grade **E-Commerce System**.
 
 ### Why This Architecture Wins (Summary)
 
@@ -22,7 +22,8 @@ Our **Hybrid Architecture** eliminates every individual weakness:
 
 | Document | Status | Summary |
 |---|---|---|
-| [Software Requirements Specification (SRS v3.0)](./Software%20Requirements%20Specification.md) | **Baseline v3.0** | ISO/IEC/IEEE 29148:2018, TOC, MoSCoW, RBAC Matrix, FR Acceptance Criteria, QAS, Verification Plan, ERD & RTM |
+| [Software Requirements Specification (SRS v3.2)](./Software%20Requirements%20Specification.md) | **Baseline v3.2** | ISO/IEC/IEEE 29148:2018, List of Figures (10 Figures), MoSCoW, RBAC Matrix, QAS, Verification Plan, ERD & RTM |
+| [Architecture Presentation Deck (13 Slides)](./E-Commerce%20System%20Architecture%20Patterns.pptx) | **Final Deck** | Minimalist executive PPTX covering Pattern Trade-Offs, 11 Services, Saga, State Machines, DBs, Caching & Zero-Trust |
 | [Architecture Rationale (Patterns, DB & Caching)](./docs/architecture-rationale.md) | **Current** | 5-pattern trade-off scoring, Polyglot DB rationale, 4-Layer Redis/CDN caching & Never-Cache Zones |
 | [API & Kafka Event Contract Catalog](./docs/api-and-event-contracts.md) | **Current** | REST response envelopes, external endpoint catalog, Kafka topic specs, partition keys & retry/DLT policies |
 | [Architecture Diagrams (C4, EDA, Caching & Saga)](./docs/architecture-diagrams.md) | **Current** | All 5 production SVG diagrams + GitHub-native Mermaid models |
