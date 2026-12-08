@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;display:block;margin:0 auto;" font-family="Inter, Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1"/>
+    </pattern>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#020617" flood-opacity="0.06"/>
+    </filter>
+    <filter id="frameShadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <marker id="ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+    <marker id="ar-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16A34A"/>
+    </marker>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="ar-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <!-- Safe Outer Breathing Margin (Prevents Edge Clipping on Full-Page / 400%+ Zoom) -->
+  <rect width="1160" height="660" fill="#FFFFFF"/>
+
+  <g transform="translate(20, 20)">
+    <rect width="1120" height="620" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" filter="url(#frameShadow)"/>
+    <rect x="2" y="2" width="1116" height="616" rx="14" fill="url(#dots)" opacity="0.85"/>
+
+    <!-- Header -->
+    <text x="560" y="44" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A" letter-spacing="-0.3">Flash-Sale Inventory Concurrency &amp; Zero-Oversell Architecture (QAS-2)</text>
+    <text x="560" y="67" text-anchor="middle" font-size="12.5" fill="#64748B">Atomic PostgreSQL Locking (Never-Cache Zone)  ·  100 Concurrent Checkouts → 0 Oversells  ·  15m TTL Recovery</text>
+
+    
+    <g filter="url(#cardShadow)">
+      <rect x="36" y="128" width="236" height="218" rx="14" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.6"/>
+      <rect x="36" y="128" width="236" height="42" rx="14" fill="#FEF2F2"/>
+      <rect x="50" y="134" width="30" height="30" rx="9" fill="#FFFFFF"/><g transform="translate(56.6,140.6) scale(0.700)" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g>
+      <text x="90" y="154" font-size="12" font-weight="700" fill="#DC2626">FLASH-SALE SPIKE</text>
+      <text x="154" y="214" text-anchor="middle" font-size="34" font-weight="800" fill="#DC2626">100</text>
+      <text x="154" y="240" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Concurrent Checkouts</text>
+      <text x="154" y="262" text-anchor="middle" font-size="11" fill="#64748B">Competing for the LAST 1 unit</text>
+      <rect x="56" y="286" width="196" height="40" rx="8" fill="#F0F9FF" stroke="#BAE6FD"/>
+      <text x="154" y="310" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0284C7">Gateway Rate Limit + Idempotency</text>
+    </g>
+<line x1="272" y1="237" x2="322" y2="237" stroke="#DC2626" stroke-width="2.2" marker-end="url(#ar-red)"/>
+
+    <g filter="url(#cardShadow)">
+      <rect x="326" y="106" width="406" height="264" rx="16" fill="url(#heroGrad)" stroke="#D97706" stroke-width="2"/>
+      <rect x="348" y="124" width="40" height="40" rx="9" fill="#2B200C"/><g transform="translate(356.8,132.8) scale(0.933)" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g>
+      <text x="402" y="142" font-size="15.5" font-weight="700" fill="#FFFFFF">Inventory Service (Never-Cache ACID)</text>
+      <text x="402" y="161" font-size="11" fill="#FDE68A">PostgreSQL 16+ · Row Lock &amp; CHECK (available &gt;= 0)</text>
+
+      <rect x="348" y="182" width="362" height="86" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.3"/>
+      <text x="364" y="204" font-size="10.5" font-weight="700" fill="#38BDF8" font-family="Consolas, monospace">UPDATE inventory_items</text>
+      <text x="364" y="223" font-size="10.5" fill="#F8FAFC" font-family="Consolas, monospace">SET available = available - :qty,</text>
+      <text x="364" y="241" font-size="10.5" fill="#F8FAFC" font-family="Consolas, monospace">    reserved  = reserved  + :qty</text>
+      <text x="364" y="259" font-size="10.5" font-weight="700" fill="#4ADE80" font-family="Consolas, monospace">WHERE product_id = :id AND available &gt;= :qty;</text>
+
+      <rect x="348" y="284" width="362" height="66" rx="10" fill="#1E293B" stroke="#334155"/>
+      <text x="529" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Same ACID Transaction Writes Outbox Row</text>
+      <text x="529" y="330" text-anchor="middle" font-size="10.5" fill="#94A3B8">Reservation row inserted with expires_at = NOW() + 15 min</text>
+    </g>
+<path d="M 732 190 C 764 190, 764 166, 796 166" fill="none" stroke="#16A34A" stroke-width="2.2" marker-end="url(#ar-green)"/>
+
+    <g filter="url(#cardShadow)">
+      <rect x="800" y="106" width="284" height="120" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+      <rect x="816" y="122" width="34" height="34" rx="9" fill="#FFFFFF"/><g transform="translate(823.5,129.5) scale(0.793)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g>
+      <text x="862" y="138" font-size="14" font-weight="700" fill="#16A34A">1 Buyer Succeeds</text>
+      <text x="862" y="156" font-size="11" fill="#0F172A">InventoryReserved (15m TTL)</text>
+      <text x="816" y="186" font-size="10.8" fill="#475569">• Order moves → AWAITING_PAYMENT</text>
+      <text x="816" y="206" font-size="10.8" font-weight="600" fill="#16A34A">• On OrderConfirmed → COMMITTED</text>
+    </g>
+<path d="M 732 284 C 764 284, 764 308, 796 308" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#ar-red)"/>
+
+    <g filter="url(#cardShadow)">
+      <rect x="800" y="250" width="284" height="120" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+      <rect x="816" y="266" width="34" height="34" rx="9" fill="#FFFFFF"/><g transform="translate(823.5,273.5) scale(0.793)" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></g>
+      <text x="862" y="282" font-size="14" font-weight="700" fill="#DC2626">99 Rejected Cleanly</text>
+      <text x="862" y="300" font-size="11" fill="#0F172A">0 Rows Updated → 0 Oversells</text>
+      <text x="816" y="330" font-size="10.8" fill="#475569">• InventoryReservationFailed</text>
+      <text x="816" y="350" font-size="10.8" font-weight="600" fill="#DC2626">• Payment is NEVER initiated</text>
+    </g>
+<rect x="36" y="408" width="1048" height="174" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+<text x="58" y="436" font-size="12.5" font-weight="700" fill="#0F172A">POST-RESERVATION RECOVERY &amp; STOREFRONT SYNC</text>
+<g filter="url(#cardShadow)">
+<rect x="58" y="456" width="492" height="102" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4"/>
+<rect x="72" y="490.0" width="34" height="34" rx="9" fill="#FFFBEB"/><g transform="translate(79.5,497.5) scale(0.793)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></g>
+<text x="116" y="503.0" font-size="13.5" font-weight="700" fill="#0F172A">15-Minute TTL Expiry &amp; Payment Failure Release</text>
+<text x="116" y="521.0" font-size="11" fill="#64748B">Sweeper or InventoryReleaseRequested returns stock to available</text>
+<rect x="444.0" y="466" width="94.0" height="20" rx="10" fill="#FFFBEB"/>
+<text x="491.0" y="479.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D97706">AUTO RELEASE</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="574" y="456" width="490" height="102" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+<rect x="588" y="490.0" width="34" height="34" rx="9" fill="#F0F9FF"/><g transform="translate(595.5,497.5) scale(0.793)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+<text x="632" y="503.0" font-size="13.5" font-weight="700" fill="#0F172A">Async Storefront Badge Sync (CQRS)</text>
+<text x="632" y="521.0" font-size="11" fill="#64748B">Emits InventoryAvailabilityChanged → OpenSearch &amp; Redis (&lt; 500ms)</text>
+<rect x="951.5" y="466" width="100.5" height="20" rx="10" fill="#F0F9FF"/>
+<text x="1001.8" y="479.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">EVENTUAL READ</text>
+</g>
+  </g>
+</svg>

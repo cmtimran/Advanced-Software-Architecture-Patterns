@@ -1,8 +1,14 @@
 # Architecture & Technology Stack Specification
 
-This specification defines the complete 7-layer **Architecture & Technology Stack** for the E-Commerce System, directly implementing [SRS v3.2](../Software%20Requirements%20Specification.md) and [ADR-001](../adrs/ADR-001.md) through [ADR-008](../adrs/ADR-008.md).
+This specification defines the complete 7-layer **Architecture & Technology Stack** for the E-Commerce System, directly implementing [SRS v3.3](../Software%20Requirements%20Specification.md) and [ADR-001](../adrs/ADR-001.md) through [ADR-008](../adrs/ADR-008.md).
 
-![End-to-End Architecture and Technology Stack Blueprint](../images/tech-stack-blueprint.svg)
+<p align="center">
+  <a href="../images/tech-stack-blueprint.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/tech-stack-blueprint.svg" alt="End-to-End Architecture and Technology Stack Blueprint" width="100%" />
+  </a>
+  <br />
+  <em>7-Layer Production Architecture &amp; Technology Stack Blueprint — <a href="../images/tech-stack-blueprint.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
@@ -45,35 +51,22 @@ This specification defines the complete 7-layer **Architecture & Technology Stac
 
 ---
 
-## 3. Environment & Deployment Topology
+## 3. Environment, CI/CD & Resilience Topology
 
-```mermaid
-flowchart LR
-    subgraph Local ["Local Development"]
-        DC["Docker Compose\n(PG, Redis, Kafka KRaft, OpenSearch, OTel)"]
-    end
-
-    subgraph CI ["GitHub Actions CI/CD"]
-        Gates["Unit + Testcontainers + Pact Contracts\nSchema Registry Check + Trivy SAST/CVE"]
-    end
-
-    subgraph Staging ["Staging Environment (Kubernetes)"]
-        Stage["Phase 1 Units + k6 Flash-Sale Load\n+ Chaos Failure Injection Drills"]
-    end
-
-    subgraph Prod ["Production (Multi-AZ Kubernetes)"]
-        Canary["Canary Rollout (5% → 25% → 100%)\nExpand-Contract Migrations + Managed DB/Kafka HA"]
-    end
-
-    Local --> CI --> Staging --> Prod
-```
+<p align="center">
+  <a href="../images/observability-resilience-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/observability-resilience-architecture.svg" alt="CI/CD Quality Gates, Observability & Disaster Recovery Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Local → GitHub Actions CI → Staging Load/Chaos → Multi-AZ Canary Rollout, OpenTelemetry 3 Pillars &amp; Disaster Recovery (ADR-008) — <a href="../images/observability-resilience-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
 ## 4. Related Documents
 
 - [README](../README.md) — Project overview & diagram gallery
-- [Software Requirements Specification (SRS v3.2)](../Software%20Requirements%20Specification.md) — Requirements, QAS & RTM
+- [Software Requirements Specification (SRS v3.3)](../Software%20Requirements%20Specification.md) — Requirements, QAS & RTM
 - [Architecture Rationale](./architecture-rationale.md) — Pattern trade-offs, DB & Caching deep-dive
 - [API & Event Contracts](./api-and-event-contracts.md) — REST envelopes & Kafka topic catalog
 - [Architecture Diagrams](./architecture-diagrams.md) — Full C4, Lifecycle, EDA, Caching & Saga diagrams

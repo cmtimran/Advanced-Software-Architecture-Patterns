@@ -5,7 +5,7 @@ title: "Software Requirements Specification — E-Commerce System"
 # Software Requirements Specification (SRS)
 ### E-Commerce System — Distributed Architecture Baseline
 
-> **Version:** 3.2 &nbsp;|&nbsp; **Standard:** ISO/IEC/IEEE 29148:2018 &nbsp;|&nbsp; **Date:** 03-12-2026  
+> **Version:** 3.3 &nbsp;|&nbsp; **Standard:** ISO/IEC/IEEE 29148:2018 &nbsp;|&nbsp; **Date:** 08-12-2026  
 > **Authors:** Lin Huaqian (`I1GQCU`), Hossain Md Imran (`M07JVN`), Mammadov Yusif (`OFH5KL`)  
 > **Institution:** University of Debrecen — *Advanced Software Architecture Patterns*
 
@@ -13,19 +13,24 @@ title: "Software Requirements Specification — E-Commerce System"
 [1. Introduction](#1-introduction) · [2. System Overview & RBAC](#2-system-overview--rbac) · [3. External Interfaces](#3-external-interfaces) · [4. Functional Requirements](#4-functional-requirements) · [5. Quality Attributes & Business Rules](#5-quality-attributes--business-rules) · [6. Data, Privacy & Verification](#6-data-privacy--verification) · [Appendices (Glossary, Models, TBDs, RTM)](#appendix-a-glossary)
 
 ### List of Figures
+*(Click any figure or its **Open Full-Page Vector View ↗** link to open the standalone infinite-zoom vector SVG with safe margins.)*
 
 | Figure | Title | Section |
 |---|---|---|
 | **Figure 1** | C4 Level 1 — System Context Diagram | [Section 2.1](#21-architecture-context) |
-| **Figure 2** | Actor Use Case Overview | [Section 2.2](#22-actors--role-based-access-control-rbac) |
+| **Figure 2** | Actor Use Case & Role-Based Access Control (RBAC) Overview | [Section 2.2](#22-actors--role-based-access-control-rbac) |
 | **Figure 3** | C4 Level 2 — Container & Microservices Architecture | [Section 3.2](#32-software--communication-interfaces) |
-| **Figure 4** | Orchestrated Order Saga & Compensation Flow | [Section 4.4](#44-order-management--saga-orchestration) |
-| **Figure 5** | Payment & Refund Lifecycle State Machine | [Section 4.5](#45-payment-processing--webhook-protection) |
-| **Figure 6** | Multi-Layer Caching & Never-Cache ACID Architecture | [Section 5.1](#51-measurable-quality-attribute-scenarios-proposed-baseline) |
-| **Figure 7** | Zero-Trust AuthN, Local JWKS & IDOR Enforcement Flow | [Section 5.2](#52-additional-non-functional-requirements) |
-| **Figure 8** | Hybrid Event-Driven Architecture (Apache Kafka + Outbox) | [Appendix B.1](#b1-hybrid-event-driven-architecture) |
-| **Figure 9** | Simplified Bounded-Context Domain ERD | [Appendix B.2](#b2-simplified-bounded-context-domain-erd) |
-| **Figure 10** | Unified 10-State Order State Machine | [Appendix B.3](#b3-unified-10-state-order-machine-adr-005) |
+| **Figure 4** | End-to-End Architecture & 7-Layer Technology Stack Blueprint | [Section 3.2](#32-software--communication-interfaces) |
+| **Figure 5** | End-to-End Checkout, Payment, Inventory, Refund & Security Flow | [Section 4.3](#43-shopping-cart--price-validated-checkout) |
+| **Figure 6** | Orchestrated Order Saga & Compensation Flow | [Section 4.4](#44-order-management--saga-orchestration) |
+| **Figure 7** | Payment Security, Signed Webhooks, Reconciliation & Refund Ledger | [Section 4.5](#45-payment-processing--webhook-protection) |
+| **Figure 8** | Flash-Sale Inventory Concurrency & Zero-Oversell Architecture | [Section 4.6](#46-inventory-management) |
+| **Figure 9** | Multi-Layer Caching & Never-Cache ACID Architecture | [Section 5.1](#51-measurable-quality-attribute-scenarios-proposed-baseline) |
+| **Figure 10** | Zero-Trust AuthN, Local JWKS, RBAC, IDOR & Privacy Architecture | [Section 5.2](#52-additional-non-functional-requirements) |
+| **Figure 11** | CI/CD Quality Gates, OpenTelemetry Observability & Disaster Recovery | [Section 6.2](#62-verification--validation-matrix-isoiecieee-29148) |
+| **Figure 12** | Hybrid Event-Driven Architecture (Apache Kafka + Outbox) | [Appendix B.1](#b1-hybrid-event-driven-architecture) |
+| **Figure 13** | Simplified Bounded-Context Domain ERD (Database-per-Service) | [Appendix B.2](#b2-simplified-bounded-context-domain-erd) |
+| **Figure 14** | Unified Domain Lifecycle State Models (Order, Payment, Stock, Promo, Shipping) | [Appendix B.3](#b3-unified-domain-lifecycle-state-models-adr-004--adr-005) |
 
 ---
 
@@ -37,7 +42,8 @@ title: "Software Requirements Specification — E-Commerce System"
 | 2.0 | 03-12-2026 | Aligned 11 microservices, Database-per-Service, CQRS, and 10-state Order Machine with ADR-001–ADR-007 |
 | 3.0 | 03-12-2026 | Upgraded to ISO/IEC/IEEE 29148:2018 (RBAC Matrix, QAS, Verification Plan, ERD, RTM, ADR-008) |
 | 3.1 | 03-12-2026 | Streamlined layout, compact scannable tables, simplified domain ERD, and improved visual clarity |
-| 3.2 | 03-12-2026 | Added formal List of Figures and distributed 10 clean architectural figures across matching SRS sections (including Payment State Machine & Zero-Trust AuthN/IDOR Sequence) |
+| 3.2 | 03-12-2026 | Added formal List of Figures and distributed 10 clean architectural figures across matching SRS sections |
+| 3.3 | 08-12-2026 | Upgraded all 14 SRS figures to unified zoom-safe Light vector SVGs (adding end-to-end Checkout/Refund/Security, Payment Reconciliation, Flash-Sale Concurrency, RBAC Actors, Bounded-Context ERD & CI/CD Observability) with full-page vector links |
 
 ---
 
@@ -77,21 +83,23 @@ The system uses a **Hybrid Microservices + Event-Driven (Mediator & Broker) + CQ
 - **11 Logical Services (Database-per-Service):** `User & Auth`, `Product Catalog`, `Shopping Cart`, `Order Management`, `Payment`, `Inventory`, `Promotion`, `Shipping`, `Notification`, `Audit` (WORM), and `Reporting & Analytics` (OLAP) — rolled out in **Phase 1 (4 deployable units, isolated schemas) → Phase 2 (11 services)** ([ADR-001](./adrs/ADR-001.md), [ADR-003](./adrs/ADR-003.md)).
 - **Event & Data Backbone:** **Apache Kafka + Schema Registry** with mandatory Transactional Outbox, **PostgreSQL 16+** (ACID core), **OpenSearch + Redis 7+** (sub-2s CQRS reads), and **OpenTelemetry** observability ([ADR-002](./adrs/ADR-002.md), [ADR-007](./adrs/ADR-007.md), [ADR-008](./adrs/ADR-008.md)).
 
-![Figure 1: C4 Level 1 — System Context Diagram](./images/c4-system-context.svg)
-*Figure 1: C4 Level 1 — System Context showing all five user roles, the E-Commerce Platform, and external providers.*
+<p align="center">
+  <a href="./images/c4-system-context.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/c4-system-context.svg" alt="Figure 1: C4 Level 1 — System Context Diagram" width="100%" />
+  </a>
+  <br />
+  <em>Figure 1: C4 Level 1 — System Context showing all five user roles, the E-Commerce Platform, and external providers — <a href="./images/c4-system-context.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## 2.2 Actors & Role-Based Access Control (RBAC)
 
-```mermaid
-flowchart LR
-    Guest["Guest"] --> C1["Browse, Search & Guest Cart"]
-    Cust["Customer"] --> C1
-    Cust --> C2["Checkout, Pay & Track Own Orders"]
-    Supp["Support"] --> C3["View Permitted Orders (Read-Only)"]
-    Admin["Admin"] --> C4["Manage Catalog, Stock, Promos, Refunds & Reports"]
-    Ops["Operator"] --> C5["Monitor SLOs, Backups & Recover Stuck Sagas"]
-```
-*Figure 2: Actor Use Case Overview across Storefront, Administration Portal, and SRE Operations.*
+<p align="center">
+  <a href="./images/rbac-actors-overview.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/rbac-actors-overview.svg" alt="Figure 2: Actor Use Case & Role-Based Access Control (RBAC) Overview" width="100%" />
+  </a>
+  <br />
+  <em>Figure 2: Actor Use Case &amp; RBAC Overview across Storefront, Administration Portal, and SRE Operations with Zero-Trust guardrails — <a href="./images/rbac-actors-overview.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 | Capability | Guest | Customer | Support | Admin | Operator |
 |---|:---:|:---:|:---:|:---:|:---:|
@@ -130,8 +138,21 @@ flowchart LR
 
 *(Exact JSON envelopes, endpoints, and Kafka topic schemas are specified in [API & Event Contracts](./docs/api-and-event-contracts.md).)*
 
-![Figure 3: C4 Level 2 — Container & Microservices Architecture](./images/c4-container-architecture.svg)
-*Figure 3: C4 Level 2 — Container & Microservices Architecture illustrating API Gateway ingress, 11 logical services, isolated databases, and Kafka event backbone.*
+<p align="center">
+  <a href="./images/c4-container-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/c4-container-architecture.svg" alt="Figure 3: C4 Level 2 — Container & Microservices Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Figure 3: C4 Level 2 — Container &amp; Microservices Architecture illustrating API Gateway ingress, 11 logical services, isolated databases, and Kafka event backbone — <a href="./images/c4-container-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+<p align="center">
+  <a href="./images/tech-stack-blueprint.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/tech-stack-blueprint.svg" alt="Figure 4: End-to-End Architecture & 7-Layer Technology Stack Blueprint" width="100%" />
+  </a>
+  <br />
+  <em>Figure 4: End-to-End 7-Layer Production Technology Stack aligned with ADR-001 through ADR-008 — <a href="./images/tech-stack-blueprint.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
@@ -184,6 +205,14 @@ flowchart LR
 | **FR-3.11** | Checkout shall verify live authoritative base prices to prevent price drift (BR-3). | **M** · Stale price returns `409 PRICE_DRIFT_DETECTED` with live prices |
 | **FR-3.12** | Active cart shall be cleared idempotently upon `OrderConfirmed`. | **M** · Cart consumes `OrderConfirmed`; duplicate events are safe |
 
+<p align="center">
+  <a href="./images/checkout-to-fulfillment-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/checkout-to-fulfillment-flow.svg" alt="Figure 5: End-to-End Checkout, Payment, Inventory, Refund & Security Flow" width="100%" />
+  </a>
+  <br />
+  <em>Figure 5: Complete Gated Commerce Pipeline from Cart &amp; Price Lock through Atomic Reservation, Gated Payment, Fulfillment, Compensation &amp; Refund Governance — <a href="./images/checkout-to-fulfillment-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
 ## 4.4 Order Management & Saga Orchestration
 *Owner: `Order Management Service` (PostgreSQL + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)*
 
@@ -200,8 +229,13 @@ flowchart LR
 | **FR-4.9** | Repeated checkout submissions shall not create duplicate orders. | **M** · `Idempotency-Key` returns original order cleanly |
 | **FR-4.10** | All order transitions and Saga compensations shall be audited. | **M** · Emits old/new state and `correlationId` via Outbox |
 
-![Figure 4: Orchestrated Order Saga & Compensation Flow](./images/order-saga-flow.svg)
-*Figure 4: Orchestrated Order Saga showing gated reservation-first checkout, post-confirmation fan-out, and automatic late-webhook refund compensation.*
+<p align="center">
+  <a href="./images/order-saga-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/order-saga-flow.svg" alt="Figure 6: Orchestrated Order Saga & Compensation Flow" width="100%" />
+  </a>
+  <br />
+  <em>Figure 6: Orchestrated Order Saga showing gated reservation-first checkout, post-confirmation fan-out, and automatic late-webhook refund compensation — <a href="./images/order-saga-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## 4.5 Payment Processing & Webhook Protection
 *Owner: `Payment Service` (PostgreSQL + Outbox + Provider Adapter) · Refs: [ADR-004](./adrs/ADR-004.md), [ADR-005](./adrs/ADR-005.md)*
@@ -219,23 +253,13 @@ flowchart LR
 | **FR-5.9** | Refunds and extra payment methods shall follow approved scope (`TBD-3`, `TBD-6`). | **S** · Refunds tracked independently without overwriting original payment |
 | **FR-5.10** | Late `PaymentSucceeded` after reservation expiry shall trigger automatic refund. | **M** · Rejects oversell; emits `LatePaymentRefundRequested` (or alerts `COMPENSATION_REQUIRED`) |
 
-```mermaid
-stateDiagram-v2
-    [*] --> CREATED : Initiate Payment (Idempotency Key)
-    CREATED --> PENDING : Provider Session Created
-    PENDING --> AUTHORIZED : Provider Authorized (2-Step Capture)
-    PENDING --> SUCCEEDED : Signed Webhook Confirmed
-    PENDING --> FAILED : Declined / Expired
-    PENDING --> CANCELLED : User Cancelled
-
-    AUTHORIZED --> SUCCEEDED : Capture Confirmed
-    AUTHORIZED --> VOIDED : Voided (Order Cancelled)
-
-    SUCCEEDED --> PARTIALLY_REFUNDED : Partial Refund Completed
-    SUCCEEDED --> REFUNDED : Full / Late-Webhook Auto-Refund
-    PARTIALLY_REFUNDED --> REFUNDED : Remaining Refund Completed
-```
-*Figure 5: Payment & Refund Lifecycle State Machine enforced by Payment Service (ADR-004).*
+<p align="center">
+  <a href="./images/payment-refund-reconciliation.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/payment-refund-reconciliation.svg" alt="Figure 7: Payment Security, Signed Webhooks, Reconciliation & Refund Ledger" width="100%" />
+  </a>
+  <br />
+  <em>Figure 7: Payment Security, 5-Point HMAC Webhook Verification, Ambiguous Timeout Reconciliation, Late-Webhook Auto-Refund &amp; Audited Refund Ledger (ADR-004) — <a href="./images/payment-refund-reconciliation.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## 4.6 Inventory Management
 *Owner: `Inventory Service` (PostgreSQL ACID + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md), [ADR-007](./adrs/ADR-007.md)*
@@ -250,6 +274,14 @@ stateDiagram-v2
 | **FR-6.6** | Allow authorized `ADMIN` users to adjust stock quantities. | **M** · Requires `ADMIN` role + `Idempotency-Key` |
 | **FR-6.7** | Record stock adjustments with timestamp, actor, reason, and product. | **S** · Immutable adjustment ledger + audit event |
 | **FR-6.8** | Release stock reservations on failure or TTL expiry (Proposed: 15m, `TBD-7`). | **M** · Atomic release emits `InventoryReservationReleased` |
+
+<p align="center">
+  <a href="./images/inventory-concurrency-locking.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/inventory-concurrency-locking.svg" alt="Figure 8: Flash-Sale Inventory Concurrency & Zero-Oversell Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Figure 8: Flash-Sale Inventory Concurrency &amp; Zero-Oversell Architecture showing Never-Cache PostgreSQL ACID row locking, 15m TTL recovery, and async CQRS badge sync (QAS-2) — <a href="./images/inventory-concurrency-locking.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## 4.7 Promotions & Coupon Quota Rollback
 *Owner: `Promotion Service` (PostgreSQL + Outbox) · Refs: [ADR-003](./adrs/ADR-003.md), [ADR-005](./adrs/ADR-005.md)*
@@ -321,39 +353,26 @@ stateDiagram-v2
 | **QAS-5** | **Privacy** *(Sec 6.2)* | Approved GDPR erasure for user with past orders | **Per-user DEK destroyed**; PII unreadable, audit intact | PII Minimization + KMS Crypto-Shredding ([ADR-006](./adrs/ADR-006.md)) |
 | **QAS-6** | **Availability** *(NFR-4.1)* | Pod crash or primary DB failover during traffic | **`≥ 99.9%` uptime**; **`RTO ≤ 1h`**, **`RPO ≤ 5m`** | Multi-AZ HA + Outbox + WAL PITR ([ADR-008](./adrs/ADR-008.md)) |
 
-![Figure 6: Multi-Layer Caching & Never-Cache ACID Architecture](./images/caching-and-data-architecture.svg)
-*Figure 6: 4-Layer Read Scaling (L1 CDN → L2 Gateway → L3 Redis → L4 OpenSearch) supporting QAS-1 alongside the Strict Never-Cache PostgreSQL ACID Zone supporting QAS-2.*
+<p align="center">
+  <a href="./images/caching-and-data-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/caching-and-data-architecture.svg" alt="Figure 9: Multi-Layer Caching & Never-Cache ACID Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Figure 9: 4-Layer Read Scaling (L1 CDN → L2 Gateway → L3 Redis → L4 OpenSearch) supporting QAS-1 alongside the Strict Never-Cache PostgreSQL ACID Zone supporting QAS-2 — <a href="./images/caching-and-data-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## 5.2 Additional Non-Functional Requirements
 - **Performance & Scalability (`NFR-1.1`–`NFR-1.6`, `NFR-4.2`):** Stateless horizontal autoscaling; non-blocking async processing; mobile-friendly payloads; load-test sign-off prior to launch.
 - **Reliability & Security (`NFR-2.1`–`NFR-2.6`, `NFR-3.1`–`NFR-3.10`):** Zero lost committed orders; explicit confirmation on high-impact admin actions; TLS 1.3 + internal mTLS; zero hardcoded secrets; scrubbed structured logs.
 - **Quality & Governance (`NFR-4.3`–`NFR-4.9`):** Responsive UX, WCAG accessibility (`TBD-13`), OpenAPI + Schema Registry interoperability, Phase 1 cost efficiency, and end-to-end OpenTelemetry traceability.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client as Storefront / Admin Client
-    participant GW as API Gateway (Local JWKS + Redis)
-    participant Svc as Target Microservice (e.g. Order)
-    participant Audit as Audit Service (WORM)
-
-    Client->>GW: HTTPS Request + Bearer JWT (RS256/EdDSA)
-    Note over GW: Verify JWKS locally (Zero SPOF), Redis jti denylist & coarse RBAC
-    alt Unauthorized Role or Revoked Token
-        GW-->>Client: 401 / 403 Forbidden
-        GW-->>Audit: Security Denial Event (Kafka / WAL)
-    else Authorized Role
-        GW->>Svc: Forward over mTLS + X-Correlation-ID + Claims
-        Note over Svc: Enforce Fine-Grained IDOR Ownership (order.customerId == jwt.sub)
-        alt IDOR Violation
-            Svc-->>Client: 403 Forbidden
-            Svc-->>Audit: IDOR Attempt Logged Immutably
-        else Ownership Verified
-            Svc-->>Client: 200 OK (Standard JSON Envelope)
-        end
-    end
-```
-*Figure 7: Zero-Trust Authentication, Local JWKS Verification, Coarse RBAC, and Service-Level IDOR Enforcement Flow (QAS-4, ADR-006).*
+<p align="center">
+  <a href="./images/security-zero-trust-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/security-zero-trust-flow.svg" alt="Figure 10: Zero-Trust AuthN, Local JWKS, RBAC, IDOR & Privacy Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Figure 10: Zero-Trust Authentication, Local JWKS Verification, Coarse RBAC, mTLS Service-Level IDOR Enforcement &amp; GDPR Crypto-Shredding (QAS-4, QAS-5, ADR-006) — <a href="./images/security-zero-trust-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## 5.3 Business Rules (`BR-1`–`BR-12`)
 
@@ -391,6 +410,14 @@ sequenceDiagram
 | **Load & Chaos Drills** | `FR-5.8`, `5.10`, `9.6`, `QAS-1`, `QAS-3`, `QAS-6` | k6 load tests (`p95 ≤ 1.5s`) + Chaos tests (payment timeout, late webhook, Notify outage) |
 | **Security & Privacy Audit** | `FR-1.4`, `4.8`, `5.3`, `10.7`, `QAS-4`, `QAS-5` | Automated RBAC/IDOR tests, HMAC webhook tamper tests, SAST/CVE scan, Crypto-Shredding drill |
 
+<p align="center">
+  <a href="./images/observability-resilience-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/observability-resilience-architecture.svg" alt="Figure 11: CI/CD Quality Gates, OpenTelemetry Observability & Disaster Recovery" width="100%" />
+  </a>
+  <br />
+  <em>Figure 11: Automated CI/CD Quality Gates, OpenTelemetry Three Pillars, Circuit Breaker Isolation (QAS-3), and Multi-AZ WAL PITR Disaster Recovery (QAS-6, ADR-008) — <a href="./images/observability-resilience-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
 ---
 
 # Appendix A: Glossary
@@ -415,90 +442,35 @@ sequenceDiagram
 
 ## B.1 Hybrid Event-Driven Architecture
 
-![Figure 8: Hybrid Event-Driven Architecture](./images/event-driven-kafka-architecture.svg)
-*Figure 8: Hybrid Mediator + Broker Event-Driven Architecture over Apache Kafka with Mandatory Transactional Outbox, Schema Registry, and Non-Blocking Retry/DLT.*
+<p align="center">
+  <a href="./images/event-driven-kafka-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/event-driven-kafka-architecture.svg" alt="Figure 12: Hybrid Event-Driven Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Figure 12: Hybrid Mediator + Broker Event-Driven Architecture over Apache Kafka with Mandatory Transactional Outbox, Schema Registry, and Non-Blocking Retry/DLT — <a href="./images/event-driven-kafka-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ## B.2 Simplified Bounded-Context Domain ERD
 
-*(Solid lines = intra-service relations; dashed lines = opaque ID references across service boundaries — zero cross-DB foreign keys.)*
+*(Solid boundaries = isolated Database-per-Service schemas; dashed arrows = opaque ID references across service boundaries — zero cross-DB foreign keys.)*
 
-```mermaid
-erDiagram
-    USER_ACCOUNT {
-        uuid user_id PK
-        string role
-        string kms_key_id
-    }
-    PRODUCT {
-        uuid product_id PK
-        decimal base_price
-        string status
-    }
-    INVENTORY {
-        uuid product_id PK
-        int available_qty
-        int reserved_qty
-    }
-    ORDER_RECORD {
-        uuid order_id PK
-        uuid customer_id
-        string status
-        int version
-    }
-    PAYMENT_TX {
-        uuid payment_id PK
-        uuid order_id
-        string idempotency_key UK
-        string status
-    }
-    PROMO_REDEMPTION {
-        uuid redemption_id PK
-        uuid order_id
-        string status
-    }
-    SHIPMENT {
-        uuid shipment_id PK
-        uuid order_id
-        string tracking_no
-    }
-    AUDIT_LOG_WORM {
-        uuid audit_id PK
-        string actor_id
-        string event_type
-    }
+<p align="center">
+  <a href="./images/bounded-context-erd.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/bounded-context-erd.svg" alt="Figure 13: Simplified Bounded-Context Domain ERD (Database-per-Service)" width="100%" />
+  </a>
+  <br />
+  <em>Figure 13: Simplified Bounded-Context Domain ERD showing all 8 isolated service-owned entities linked strictly via opaque IDs — <a href="./images/bounded-context-erd.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
-    USER_ACCOUNT ||..o{ ORDER_RECORD : "customer_id"
-    PRODUCT ||..|| INVENTORY : "product_id"
-    ORDER_RECORD ||..o{ PAYMENT_TX : "order_id"
-    ORDER_RECORD ||..o{ PROMO_REDEMPTION : "order_id"
-    ORDER_RECORD ||..o| SHIPMENT : "order_id"
-    ORDER_RECORD ||..o{ AUDIT_LOG_WORM : "correlation_id"
-```
-*Figure 9: Simplified Bounded-Context Domain ERD showing isolated service-owned entities linked via opaque ID references.*
+## B.3 Unified Domain Lifecycle State Models (ADR-004 & ADR-005)
 
-## B.3 Unified 10-State Order Machine (ADR-005)
-
-```mermaid
-stateDiagram-v2
-    [*] --> PENDING : Checkout (Price Locked)
-    PENDING --> AWAITING_PAYMENT : Stock & Promo Reserved
-    PENDING --> CANCELLATION_PENDING : Partial Reserve Failed
-    PENDING --> CANCELLED : Reserve Failed
-
-    AWAITING_PAYMENT --> CONFIRMED : Verified Payment
-    AWAITING_PAYMENT --> CANCELLATION_PENDING : Payment Failed / TTL Expired
-
-    CONFIRMED --> PROCESSING : Shipment Created
-    PROCESSING --> SHIPPED : Dispatched
-    SHIPPED --> DELIVERED : Delivered
-    DELIVERED --> COMPLETED : Finalized
-    COMPLETED --> [*]
-
-    CANCELLATION_PENDING --> CANCELLED : Compensations Done
-    CANCELLATION_PENDING --> COMPENSATION_REQUIRED : Retries Exhausted
-    CANCELLED --> COMPENSATION_REQUIRED : Late-Webhook Refund Failed
-```
-*Figure 10: Unified 10-State Order Lifecycle State Machine aligned with ADR-005.*
+<p align="center">
+  <a href="./images/system-lifecycles.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/system-lifecycles.svg" alt="Figure 14: Unified Domain Lifecycle State Models" width="100%" />
+  </a>
+  <br />
+  <em>Figure 14: Unified Domain Lifecycle State Models — Canonical 10-State Order Machine, Payment &amp; Refund Lifecycle, Inventory Reservation TTL, Promotion Quota Rollback &amp; Post-Confirm Shipping — <a href="./images/system-lifecycles.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 

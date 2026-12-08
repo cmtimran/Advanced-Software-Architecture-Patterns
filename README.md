@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This repository documents the **ISO/IEC/IEEE 29148:2018** Software Requirements Specification (**SRS v3.2**), **8 Accepted Architecture Decision Records (ADR-001–ADR-008)**, full **7-Layer Technology Stack**, comparative architectural pattern trade-off analysis, API/Kafka event contracts, **7 custom vector SVG diagrams**, and an executive **13-slide presentation deck** for a production-grade **E-Commerce System**.
+This repository documents the **ISO/IEC/IEEE 29148:2018** Software Requirements Specification (**SRS v3.3**), **8 Accepted Architecture Decision Records (ADR-001–ADR-008)**, full **7-Layer Technology Stack**, comparative architectural pattern trade-off analysis, API/Kafka event contracts, **15 custom zoom-safe vector SVG diagrams**, and an executive **13-slide presentation deck** for a production-grade **E-Commerce System**.
 
 ### Why This Architecture Wins (Summary)
 
@@ -22,12 +22,12 @@ Our **Hybrid Architecture** eliminates every individual weakness:
 
 | Document | Status | Summary |
 |---|---|---|
-| [Software Requirements Specification (SRS v3.2)](./Software%20Requirements%20Specification.md) | **Baseline v3.2** | ISO/IEC/IEEE 29148:2018, List of Figures (10 Figures), MoSCoW, RBAC Matrix, QAS, Verification Plan, ERD & RTM |
+| [Software Requirements Specification (SRS v3.3)](./Software%20Requirements%20Specification.md) | **Baseline v3.3** | ISO/IEC/IEEE 29148:2018, List of Figures (14 Zoom-Safe Vector Figures), MoSCoW, RBAC Matrix, QAS, Verification Plan, ERD & RTM |
 | [Architecture Presentation Deck (13 Slides)](./E-Commerce%20System%20Architecture%20Patterns.pptx) | **Final Deck** | Minimalist executive PPTX covering Pattern Trade-Offs, 11 Services, Saga, State Machines, DBs, Caching & Zero-Trust |
-| [Architecture Rationale (Patterns, DB & Caching)](./docs/architecture-rationale.md) | **Current** | 5-pattern trade-off scoring, Polyglot DB rationale, 4-Layer Redis/CDN caching & Never-Cache Zones |
-| [Architecture & Technology Stack](./docs/tech-stack.md) | **Current** | Complete 7-layer production stack, service-to-stack matrix, and Local → Staging → Multi-AZ K8s topology |
+| [Architecture Rationale (Patterns, DB & Caching)](./docs/architecture-rationale.md) | **Current** | 5-pattern trade-off scoring, Pattern Synergy SVG, Polyglot DB rationale, 4-Layer Redis/CDN caching & Never-Cache Zones |
+| [Architecture & Technology Stack](./docs/tech-stack.md) | **Current** | Complete 7-layer production stack, service-to-stack matrix, and CI/CD + Multi-AZ K8s Observability/DR topology |
 | [API & Kafka Event Contract Catalog](./docs/api-and-event-contracts.md) | **Current** | REST response envelopes, external endpoint catalog, Kafka topic specs, partition keys & retry/DLT policies |
-| [Architecture Diagrams (C4, Lifecycles, EDA, Caching & Stack)](./docs/architecture-diagrams.md) | **Current** | All 7 production SVG diagrams + GitHub-native Mermaid models |
+| [Architecture Diagrams Catalog (All 15 Vector SVGs)](./docs/architecture-diagrams.md) | **Current** | Complete full-page zoom-ready catalog of all 15 custom Light vector SVGs across C4, Checkout, Payment, Inventory, Security, Lifecycles, ERD, EDA, Caching & CI/CD |
 | [ADR-001: Use Microservices Architecture](./adrs/ADR-001.md) | **Accepted** | 11 logical business services + Phase 1 (4-unit) to Phase 2 (11-service) deployment strategy |
 | [ADR-002: Adopt Event-Driven Communication](./adrs/ADR-002.md) | **Accepted** | Apache Kafka + Schema Registry, mandatory Transactional Outbox, PII minimization |
 | [ADR-003: Define Business Service Boundaries](./adrs/ADR-003.md) | **Accepted** | Authoritative data ownership (base Price, Media, CQRS, Promotion rollback, separated Audit vs Reporting) |
@@ -41,37 +41,168 @@ Our **Hybrid Architecture** eliminates every individual weakness:
 
 ## 3. Core Architecture Diagrams
 
-To keep the repository overview clean and scannable, the flagship **C4 Container Architecture** is shown directly below, while deep-dive views expand on click (all 7 diagrams are also cataloged in [Architecture Diagrams](./docs/architecture-diagrams.md)).
+To keep the repository overview clean and scannable, flagship views are shown directly below while deep-dive security, concurrency, payment, ERD, and SRE views expand on click. **Click any diagram (or its Full-Page Vector View link) to inspect at infinite zoom with zero edge clipping** (full catalog: [Architecture Diagrams](./docs/architecture-diagrams.md)).
 
 ### 3.1 C4 Level 2 — Container & Microservices Architecture
 
-![C4 Container Architecture Diagram](./images/c4-container-architecture.svg)
+<p align="center">
+  <a href="./images/c4-container-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/c4-container-architecture.svg" alt="C4 Container Architecture Diagram" width="100%" />
+  </a>
+  <br />
+  <em>C4 Level 2 Container &amp; 11-Microservice Topology — <a href="./images/c4-container-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+### 3.2 End-to-End Checkout, Payment, Inventory, Refund & Security Flow
+
+<p align="center">
+  <a href="./images/checkout-to-fulfillment-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/checkout-to-fulfillment-flow.svg" alt="End-to-End Checkout, Payment, Inventory, Refund & Security Flow" width="100%" />
+  </a>
+  <br />
+  <em>Complete Gated Commerce Pipeline from Cart to Fulfillment with Security Envelope, Compensation &amp; Refund Governance — <a href="./images/checkout-to-fulfillment-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 <details>
 <summary><strong>Expand: C4 Level 1 — System Context Diagram</strong></summary>
 
-![C4 System Context Diagram](./images/c4-system-context.svg)
+<p align="center">
+  <a href="./images/c4-system-context.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/c4-system-context.svg" alt="C4 System Context Diagram" width="100%" />
+  </a>
+  <br />
+  <em>C4 Level 1 System Context — <a href="./images/c4-system-context.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 </details>
 
 <details>
-<summary><strong>Expand: Orchestrated Order Saga & Compensation Flow (ADR-005)</strong></summary>
+<summary><strong>Expand: Actor Use Case &amp; Zero-Trust RBAC Overview</strong></summary>
 
-![Orchestrated Order Saga Flow](./images/order-saga-flow.svg)
+<p align="center">
+  <a href="./images/rbac-actors-overview.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/rbac-actors-overview.svg" alt="Actor Use Case & RBAC Overview" width="100%" />
+  </a>
+  <br />
+  <em>5-Actor Role Boundaries &amp; Guardrails (ADR-006) — <a href="./images/rbac-actors-overview.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: Orchestrated Order Saga &amp; Compensation Flow (ADR-005)</strong></summary>
+
+<p align="center">
+  <a href="./images/order-saga-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/order-saga-flow.svg" alt="Orchestrated Order Saga Flow" width="100%" />
+  </a>
+  <br />
+  <em>Gated Reservation-First Order Saga &amp; Late-Webhook Auto-Refund — <a href="./images/order-saga-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: Payment Security, Signed Webhooks, Timeout Reconciliation &amp; Refund Ledger (ADR-004)</strong></summary>
+
+<p align="center">
+  <a href="./images/payment-refund-reconciliation.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/payment-refund-reconciliation.svg" alt="Payment Security, Webhook Verification & Refund Architecture" width="100%" />
+  </a>
+  <br />
+  <em>5-Point HMAC Verification, Ambiguous Timeout Reconciliation &amp; Independent Refund Ledger — <a href="./images/payment-refund-reconciliation.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: Flash-Sale Inventory Concurrency &amp; Zero-Oversell Architecture (QAS-2)</strong></summary>
+
+<p align="center">
+  <a href="./images/inventory-concurrency-locking.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/inventory-concurrency-locking.svg" alt="Flash-Sale Inventory Concurrency & Zero-Oversell Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Never-Cache PostgreSQL ACID Row Locking (100 Concurrent Checkouts → 0 Oversells) — <a href="./images/inventory-concurrency-locking.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: Zero-Trust AuthN, Local JWKS, RBAC, IDOR &amp; GDPR Privacy Flow (ADR-006)</strong></summary>
+
+<p align="center">
+  <a href="./images/security-zero-trust-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/security-zero-trust-flow.svg" alt="Zero-Trust Authentication, RBAC, IDOR & Privacy Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Local JWKS Verification, mTLS Service IDOR Check, WORM Audit &amp; Crypto-Shredding — <a href="./images/security-zero-trust-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 </details>
 
 <details>
 <summary><strong>Expand: Hybrid Event-Driven Architecture (Apache Kafka + Outbox CDC)</strong></summary>
 
-![Hybrid Event-Driven Kafka Architecture](./images/event-driven-kafka-architecture.svg)
+<p align="center">
+  <a href="./images/event-driven-kafka-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/event-driven-kafka-architecture.svg" alt="Hybrid Event-Driven Kafka Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Mediator + Broker Event-Driven Architecture over Apache Kafka — <a href="./images/event-driven-kafka-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 </details>
 
 <details>
-<summary><strong>Expand: 4-Layer Caching & Never-Cache ACID Architecture (ADR-007)</strong></summary>
+<summary><strong>Expand: 4-Layer Caching &amp; Never-Cache ACID Architecture (ADR-007)</strong></summary>
 
-![Multi-Layer Caching and Polyglot Data Architecture](./images/caching-and-data-architecture.svg)
+<p align="center">
+  <a href="./images/caching-and-data-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/caching-and-data-architecture.svg" alt="Multi-Layer Caching and Polyglot Data Architecture" width="100%" />
+  </a>
+  <br />
+  <em>L1–L4 Read Scaling + Strict Never-Cache ACID Boundary — <a href="./images/caching-and-data-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: Simplified Bounded-Context Domain ERD (Database-per-Service)</strong></summary>
+
+<p align="center">
+  <a href="./images/bounded-context-erd.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/bounded-context-erd.svg" alt="Simplified Bounded-Context Domain ERD" width="100%" />
+  </a>
+  <br />
+  <em>8 Isolated Service-Owned Schemas Linked via Opaque IDs Only — <a href="./images/bounded-context-erd.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: CI/CD Quality Gates, OpenTelemetry Observability &amp; Disaster Recovery (ADR-008)</strong></summary>
+
+<p align="center">
+  <a href="./images/observability-resilience-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/observability-resilience-architecture.svg" alt="CI/CD Quality Gates, Observability & Disaster Recovery Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Automated CI/CD Pipeline, OTel 3 Pillars, QAS-3 Circuit Breakers &amp; QAS-6 Multi-AZ PITR — <a href="./images/observability-resilience-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+</details>
+
+<details>
+<summary><strong>Expand: Hybrid Architecture Pattern Synergy</strong></summary>
+
+<p align="center">
+  <a href="./images/architecture-pattern-synergy.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/architecture-pattern-synergy.svg" alt="Hybrid Architecture Pattern Synergy" width="100%" />
+  </a>
+  <br />
+  <em>How Mediator EDA, Broker Kafka, CQRS Caching &amp; Microkernel Plug-ins Offset Microservices Trade-offs — <a href="./images/architecture-pattern-synergy.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 </details>
 
@@ -81,7 +212,13 @@ To keep the repository overview clean and scannable, the flagship **C4 Container
 
 Full rationale, alternatives evaluated, and per-service stack mapping are documented in **[Architecture & Technology Stack](./docs/tech-stack.md)**.
 
-![End-to-End Architecture and Technology Stack Blueprint](./images/tech-stack-blueprint.svg)
+<p align="center">
+  <a href="./images/tech-stack-blueprint.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/tech-stack-blueprint.svg" alt="End-to-End Architecture and Technology Stack Blueprint" width="100%" />
+  </a>
+  <br />
+  <em>7-Layer Production Stack Blueprint (SRS v3.3 &amp; ADR-001–ADR-008) — <a href="./images/tech-stack-blueprint.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 | Stack Layer | Chosen Technologies | Core Architectural Purpose |
 |---|---|---|
@@ -99,7 +236,13 @@ Full rationale, alternatives evaluated, and per-service stack mapping are docume
 
 Every critical domain state transition is modeled explicitly, guarded by Optimistic Concurrency Control (`version`), signed webhooks, TTL sweeps, and idempotent Saga compensations ([ADR-004](./adrs/ADR-004.md), [ADR-005](./adrs/ADR-005.md)):
 
-![Unified Domain Lifecycle State Models](./images/system-lifecycles.svg)
+<p align="center">
+  <a href="./images/system-lifecycles.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="./images/system-lifecycles.svg" alt="Unified Domain Lifecycle State Models" width="100%" />
+  </a>
+  <br />
+  <em>Unified Domain Lifecycle State Models (Order, Payment, Inventory, Promotion &amp; Shipping) — <a href="./images/system-lifecycles.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 - **Order Lifecycle (10 States — ADR-005):** `PENDING` → `AWAITING_PAYMENT` → `CONFIRMED` → `PROCESSING` → `SHIPPED` → `DELIVERED` → `COMPLETED` *(Failure / Recovery: `CANCELLATION_PENDING` → `CANCELLED`, and `COMPENSATION_REQUIRED`)*.
 - **Payment & Refund Lifecycle (ADR-004):** `CREATED` → `PENDING` → `AUTHORIZED` → `SUCCEEDED` → `PARTIALLY_REFUNDED` / `REFUNDED` *(Non-captured: `FAILED`, `CANCELLED`, `VOIDED` — verified strictly via signed provider webhooks)*.

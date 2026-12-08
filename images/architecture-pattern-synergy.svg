@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;display:block;margin:0 auto;" font-family="Inter, Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1"/>
+    </pattern>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#020617" flood-opacity="0.06"/>
+    </filter>
+    <filter id="frameShadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <marker id="ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+    <marker id="ar-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16A34A"/>
+    </marker>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="ar-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <!-- Safe Outer Breathing Margin (Prevents Edge Clipping on Full-Page / 400%+ Zoom) -->
+  <rect width="1160" height="660" fill="#FFFFFF"/>
+
+  <g transform="translate(20, 20)">
+    <rect width="1120" height="620" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" filter="url(#frameShadow)"/>
+    <rect x="2" y="2" width="1116" height="616" rx="14" fill="url(#dots)" opacity="0.85"/>
+
+    <!-- Header -->
+    <text x="560" y="44" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A" letter-spacing="-0.3">Hybrid Architecture Pattern Synergy</text>
+    <text x="560" y="67" text-anchor="middle" font-size="12.5" fill="#64748B">How Mediator EDA, Broker Kafka, CQRS Caching &amp; Microkernel Plug-ins Offset Microservices Trade-offs</text>
+
+    
+    <g filter="url(#cardShadow)">
+      <rect x="36" y="102" width="356" height="168" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.6"/>
+      <rect x="54" y="120" width="36" height="36" rx="9" fill="#F5F3FF"/><g transform="translate(61.9,127.9) scale(0.840)" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></g>
+      <rect x="278" y="122" width="98" height="22" rx="11" fill="#F5F3FF"/>
+      <text x="327" y="137" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">MEDIATOR EDA</text>
+      <text x="102" y="136" font-size="14" font-weight="700" fill="#0F172A">Order Saga Orchestrator</text>
+      <text x="102" y="154" font-size="10.5" fill="#64748B">ADR-005 · Gated Checkout</text>
+      <text x="54" y="188" font-size="11" font-weight="600" fill="#7C3AED">Solves: Multi-service transaction consistency</text>
+      <text x="54" y="210" font-size="10.6" fill="#475569">• Enforces reserve-before-pay strict ordering</text>
+      <text x="54" y="230" font-size="10.6" fill="#475569">• Automates rollback &amp; late-webhook refunds</text>
+      <text x="54" y="250" font-size="10.6" fill="#64748B">• Single auditable 10-state machine (OCC)</text>
+    </g>
+
+    <g filter="url(#cardShadow)">
+      <rect x="728" y="102" width="356" height="168" rx="14" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.6"/>
+      <rect x="746" y="120" width="36" height="36" rx="9" fill="#FFFBEB"/><g transform="translate(753.9,127.9) scale(0.840)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g>
+      <rect x="974" y="122" width="94" height="22" rx="11" fill="#FFFBEB"/>
+      <text x="1021" y="137" text-anchor="middle" font-size="9.2" font-weight="700" fill="#D97706">BROKER EDA</text>
+      <text x="794" y="136" font-size="14" font-weight="700" fill="#0F172A">Apache Kafka Fan-Out</text>
+      <text x="794" y="154" font-size="10.5" fill="#64748B">ADR-002 · Outbox + Schema Reg</text>
+      <text x="746" y="188" font-size="11" font-weight="600" fill="#D97706">Solves: Downstream runtime coupling</text>
+      <text x="746" y="210" font-size="10.6" fill="#475569">• OrderConfirmed fans out to Ship/Notify/OLAP</text>
+      <text x="746" y="230" font-size="10.6" fill="#475569">• Notification outage causes 0% checkout impact</text>
+      <text x="746" y="250" font-size="10.6" fill="#64748B">• Non-blocking retry topics (1m/5m/30m) + DLT</text>
+    </g>
+
+    <g filter="url(#cardShadow)">
+      <rect x="36" y="416" width="356" height="168" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.6"/>
+      <rect x="54" y="434" width="36" height="36" rx="9" fill="#F0F9FF"/><g transform="translate(61.9,441.9) scale(0.840)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+      <rect x="282" y="436" width="94" height="22" rx="11" fill="#F0F9FF"/>
+      <text x="329" y="451" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0284C7">CQRS + CACHE</text>
+      <text x="102" y="450" font-size="13.5" font-weight="700" fill="#0F172A">OpenSearch + Redis</text>
+      <text x="102" y="468" font-size="10.5" fill="#64748B">ADR-007 · QAS-1 Read Scaling</text>
+      <text x="54" y="502" font-size="11" font-weight="600" fill="#0284C7">Solves: Microservices distributed join latency</text>
+      <text x="54" y="524" font-size="10.6" fill="#475569">• Serves 90%+ storefront reads in p95 ≤ 1.5s</text>
+      <text x="54" y="544" font-size="10.6" fill="#475569">• Zero sync calls to Inventory or Promotion</text>
+      <text x="54" y="564" font-size="10.6" fill="#64748B">• Strict Never-Cache boundary for checkout/stock</text>
+    </g>
+
+    <g filter="url(#cardShadow)">
+      <rect x="728" y="416" width="356" height="168" rx="14" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.6"/>
+      <rect x="746" y="434" width="36" height="36" rx="9" fill="#F0FDF4"/><g transform="translate(753.9,441.9) scale(0.840)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></g>
+      <rect x="968" y="436" width="100" height="22" rx="11" fill="#F0FDF4"/>
+      <text x="1018" y="451" text-anchor="middle" font-size="9.2" font-weight="700" fill="#16A34A">MICROKERNEL</text>
+      <text x="794" y="450" font-size="13.5" font-weight="700" fill="#0F172A">Plug-in Adapters</text>
+      <text x="794" y="468" font-size="10.5" fill="#64748B">ADR-004 · Extensible Core</text>
+      <text x="746" y="502" font-size="11" font-weight="600" fill="#16A34A">Solves: External vendor lock-in &amp; churn</text>
+      <text x="746" y="524" font-size="10.6" fill="#475569">• Swappable Payment (Stripe/Adyen) adapters</text>
+      <text x="746" y="544" font-size="10.6" fill="#475569">• Pluggable Shipping carriers &amp; Promo rules</text>
+      <text x="746" y="564" font-size="10.6" fill="#64748B">• Isolates external failures via Circuit Breaker</text>
+    </g>
+
+    <g filter="url(#cardShadow)">
+      <rect x="412" y="254" width="296" height="176" rx="18" fill="url(#heroGrad)" stroke="#0284C7" stroke-width="2"/>
+      <rect x="540" y="268" width="40" height="40" rx="9" fill="#1E293B"/><g transform="translate(548.8,276.8) scale(0.933)" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></g>
+      <text x="560" y="330" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Microservices Core</text>
+      <text x="560" y="350" text-anchor="middle" font-size="11" fill="#38BDF8">11 Services · DB-per-Service (ADR-001/003)</text>
+      <text x="560" y="375" text-anchor="middle" font-size="10.8" fill="#CBD5E1">Domain Autonomy &amp; Targeted Scaling</text>
+      <rect x="434" y="388" width="252" height="28" rx="8" fill="#1E293B" stroke="#334155"/>
+      <text x="560" y="406" text-anchor="middle" font-size="10" font-weight="600" fill="#FDE68A">Phased: 4 Units (MVP) → 11 Services</text>
+    </g>
+<path d="M 412 308 C 365 308, 345 294, 320 274" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#ar-purple)"/>
+<path d="M 708 308 C 755 308, 775 294, 800 274" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#ar-amber)"/>
+<path d="M 412 376 C 365 376, 345 390, 320 412" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#ar-blue)"/>
+<path d="M 708 376 C 755 376, 775 390, 800 412" fill="none" stroke="#16A34A" stroke-width="2" marker-end="url(#ar-green)"/>
+<line x1="392" y1="186" x2="722" y2="186" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#ar-amber)"/>
+<rect x="469.0" y="174.0" width="178" height="24" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.1"/><text x="558.0" y="189.8" text-anchor="middle" font-size="9.8" font-weight="600" fill="#D97706">Post-Confirm Event Fan-Out</text>
+  </g>
+</svg>

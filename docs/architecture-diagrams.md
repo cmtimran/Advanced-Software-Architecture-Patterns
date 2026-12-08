@@ -1,263 +1,213 @@
-# E-Commerce System — Architecture Diagrams
+# E-Commerce System — Architecture Diagrams Catalog
 
-This document provides the official visual architecture models referenced by [SRS v3.0](../Software%20Requirements%20Specification.md) (Appendix B), [Architecture Rationale](./architecture-rationale.md), and [ADR-001](../adrs/ADR-001.md) through [ADR-008](../adrs/ADR-008.md).
+This catalog provides all **15 official zoom-safe Light vector SVG architecture models** referenced by [SRS v3.3](../Software%20Requirements%20Specification.md), [Architecture Rationale](./architecture-rationale.md), [Architecture & Technology Stack](./tech-stack.md), and [ADR-001](../adrs/ADR-001.md) through [ADR-008](../adrs/ADR-008.md).
+
+> **Smart Full-Page & Infinite Zoom Tip:** Click any diagram image (or its **Open Full-Page Vector View ↗** link) to open the standalone SVG in full-screen vector mode with safe outer breathing margins and zero clipping at 400%+ zoom.
+
+### Quick Diagram Index
+1. [C4 Level 1 — System Context](#1-c4-level-1--system-context-diagram)
+2. [Actor Use Case & Zero-Trust RBAC Overview](#2-actor-use-case--zero-trust-rbac-overview)
+3. [C4 Level 2 — Container & Microservices Architecture](#3-c4-level-2--container--microservices-architecture)
+4. [End-to-End Checkout, Payment, Inventory, Refund & Security Flow](#4-end-to-end-checkout-payment-inventory-refund--security-flow)
+5. [Orchestrated Order Saga & Compensation Flow (ADR-005)](#5-orchestrated-order-saga--compensation-flow-adr-005)
+6. [Payment Security, Signed Webhooks, Reconciliation & Refund Ledger (ADR-004)](#6-payment-security-signed-webhooks-reconciliation--refund-ledger-adr-004)
+7. [Flash-Sale Inventory Concurrency & Zero-Oversell Architecture (QAS-2)](#7-flash-sale-inventory-concurrency--zero-oversell-architecture-qas-2)
+8. [Zero-Trust AuthN, Local JWKS, RBAC, IDOR & Privacy Architecture (ADR-006)](#8-zero-trust-authn-local-jwks-rbac-idor--privacy-architecture-adr-006)
+9. [Unified Domain Lifecycle State Models (ADR-004 & ADR-005)](#9-unified-domain-lifecycle-state-models-adr-004--adr-005)
+10. [Hybrid Event-Driven Architecture (Apache Kafka + Outbox CDC)](#10-hybrid-event-driven-architecture-apache-kafka--outbox-cdc)
+11. [Multi-Layer Caching & Polyglot Data Architecture (ADR-007)](#11-multi-layer-caching--polyglot-data-architecture-adr-007)
+12. [Simplified Bounded-Context Domain ERD (Database-per-Service)](#12-simplified-bounded-context-domain-erd-database-per-service)
+13. [End-to-End Architecture & 7-Layer Technology Stack Blueprint](#13-end-to-end-architecture--7-layer-technology-stack-blueprint)
+14. [CI/CD Quality Gates, Observability & Disaster Recovery (ADR-008)](#14-cicd-quality-gates-observability--disaster-recovery-adr-008)
+15. [Hybrid Architecture Pattern Synergy](#15-hybrid-architecture-pattern-synergy)
 
 ---
 
 ## 1. C4 Level 1 — System Context Diagram
 
-![C4 System Context Diagram](../images/c4-system-context.svg)
-
-```mermaid
-flowchart TD
-    Guest["Guest Customer"] -->|"HTTPS (Browse/Search)"| System
-    Customer["Registered Customer (CUSTOMER)"] -->|"HTTPS + JWT (Cart/Checkout/Track)"| System
-    Admin["Administrator (ADMIN)"] -->|"HTTPS + JWT + MFA (Admin Portal)"| System
-    Support["Customer Support (SUPPORT)"] -->|"HTTPS + JWT (Order Assistance)"| System
-    Operator["System Operator (OPERATOR)"] -->|"HTTPS + JWT (Monitoring & Recovery)"| System
-
-    System["E-Commerce Platform\n(API Gateway/BFF + 11 Microservices + Apache Kafka)"]
-
-    System <-->|"HTTPS API & Signed Webhooks"| PayExt["External Payment Provider"]
-    System <-->|"Carrier API & Tracking Webhooks"| ShipExt["External Shipping Provider"]
-    System -->|"Async Email / SMS"| NotifyExt["Notification Providers"]
-    System -->|"Pre-signed Media / WORM / KMS"| CloudExt["Object Storage, CDN & KMS"]
-```
+<p align="center">
+  <a href="../images/c4-system-context.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/c4-system-context.svg" alt="C4 System Context Diagram" width="100%" />
+  </a>
+  <br />
+  <em>C4 Level 1 System Context showing all five user roles, the E-Commerce Platform, and external providers — <a href="../images/c4-system-context.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 2. C4 Level 2 — Container & Microservices Architecture
+## 2. Actor Use Case & Zero-Trust RBAC Overview
 
-![C4 Container Architecture Diagram](../images/c4-container-architecture.svg)
-
-```mermaid
-flowchart TB
-    subgraph Clients ["Client Interfaces & External Callbacks"]
-        Storefront["Customer Storefront (Web/Mobile)"]
-        AdminUI["Administration Portal (MFA)"]
-        Webhooks["External Provider Webhooks"]
-    end
-
-    GW["API Gateway / BFF\n(TLS 1.3 • Local JWKS JWT • Coarse RBAC • Redis Rate Limit • Idempotency-Key)"]
-
-    Storefront -->|HTTPS| GW
-    AdminUI -->|HTTPS| GW
-    Webhooks -->|"Signed HTTPS"| GW
-
-    subgraph StorefrontCore ["Identity & Storefront Core"]
-        UserSvc["User & Authentication Service\n(PostgreSQL + KMS)"]
-        CatalogSvc["Product Catalog Service\n(PostgreSQL + OpenSearch + Redis + S3/CDN)"]
-        CartSvc["Shopping Cart Service\n(Redis + PostgreSQL Backup)"]
-        PromoSvc["Promotion Service\n(PostgreSQL + Outbox)"]
-    end
-
-    subgraph TransactionCore ["Commerce Transaction Core (Strict ACID)"]
-        OrderSvc["Order Management Service\n(Saga Orchestrator • PostgreSQL + Outbox)"]
-        InvSvc["Inventory Service\n(TTL Reservations • PostgreSQL + Outbox)"]
-        PaySvc["Payment Service\n(Provider Isolation • PostgreSQL + Outbox)"]
-    end
-
-    subgraph PlatformAsync ["Post-Order & Platform Async"]
-        ShipSvc["Shipping Service\n(PostgreSQL + Outbox)"]
-        NotifSvc["Notification Service\n(PostgreSQL)"]
-        AuditSvc["Audit Service\n(Immutable WORM PG + S3 Lock)"]
-        ReportSvc["Reporting & Analytics Service\n(ClickHouse / OLAP Store)"]
-    end
-
-    Kafka["Apache Kafka + Schema Registry\n(Partitioned by orderId / productId • Retry & DLT • mTLS & ACLs)"]
-
-    GW --> UserSvc
-    GW --> CatalogSvc
-    GW --> CartSvc
-    GW --> OrderSvc
-    GW --> PaySvc
-    GW --> ShipSvc
-    GW --> AuditSvc
-    GW --> ReportSvc
-
-    OrderSvc -->|"mTLS Sync (Circuit Breaker)\nONLY after Reserved"| PaySvc
-
-    StorefrontCore <-->|Events| Kafka
-    TransactionCore <-->|"Outbox CDC & Consumers"| Kafka
-    PlatformAsync <-->|Events| Kafka
-```
+<p align="center">
+  <a href="../images/rbac-actors-overview.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/rbac-actors-overview.svg" alt="Actor Use Case & RBAC Overview" width="100%" />
+  </a>
+  <br />
+  <em>Five role boundaries, entry channels, permitted capabilities, and Zero-Trust guardrails (SRS Section 2.2) — <a href="../images/rbac-actors-overview.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 3. Orchestrated Order Saga & Compensation Sequence (ADR-005)
+## 3. C4 Level 2 — Container & Microservices Architecture
 
-![Orchestrated Order Saga Flow](../images/order-saga-flow.svg)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client as Storefront & API Gateway
-    participant Order as Order Management (Orchestrator)
-    participant Inv as Inventory Service
-    participant Promo as Promotion Service
-    participant Pay as Payment Service & Provider
-    participant Ship as Shipping & Cart Services
-    participant Obs as Notify, Audit & Reporting
-
-    Client->>Order: POST /checkout (JWT + Idempotency-Key)
-    Note over Order: Validate live price snapshot (BR-3)<br/>Create PENDING order + Outbox
-    Order-->>Inv: InventoryReservationRequested (Kafka)
-    opt Coupon Applied
-        Order-->>Promo: PromotionRedemptionRequested (Kafka)
-        Promo-->>Order: PromotionReserved (Outbox)
-    end
-    Inv-->>Order: InventoryReserved (TTL locked, Outbox)
-
-    Note over Order: Transition to AWAITING_PAYMENT
-    Order->>Pay: Initiate Payment (mTLS, Circuit Breaker, Idempotency Key)
-    Pay-->>Client: Hosted Checkout Session URL
-    Client->>Pay: Customer completes payment on Provider page
-    Pay-->>Order: Signed Webhook Verified -> PaymentSucceeded (Outbox)
-
-    alt Happy Path (Order in AWAITING_PAYMENT)
-        Note over Order: OCC version check -> CONFIRMED
-        Order-->>Inv: OrderConfirmed -> Commit Stock
-        Order-->>Ship: OrderConfirmed -> Create Shipment & Clear Cart
-        Order-->>Obs: OrderConfirmed -> Email, Immutable Audit & OLAP
-    else Payment Failed
-        Pay-->>Order: PaymentFailed (Outbox)
-        Note over Order: Transition to CANCELLATION_PENDING
-        Order-->>Inv: InventoryReleaseRequested
-        Order-->>Promo: PromotionReleaseRequested
-        Inv-->>Order: InventoryReservationReleased -> CANCELLED
-    else Edge Case: Late Webhook After Reservation Expiry
-        Pay-->>Order: PaymentSucceeded (arrives when Order is already CANCELLED)
-        Note over Order: Reject oversell!
-        Order-->>Pay: LatePaymentRefundRequested (Auto-Refund)
-        Pay-->>Order: RefundCompleted (or RefundFailed -> COMPENSATION_REQUIRED)
-    end
-```
+<p align="center">
+  <a href="../images/c4-container-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/c4-container-architecture.svg" alt="C4 Container Architecture Diagram" width="100%" />
+  </a>
+  <br />
+  <em>API Gateway/BFF ingress, 11 logical business services, Database-per-Service stores, and Apache Kafka backbone — <a href="../images/c4-container-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 4. Unified Domain Lifecycle State Models (SRS v3.2, ADR-004 & ADR-005)
+## 4. End-to-End Checkout, Payment, Inventory, Refund & Security Flow
 
-![Unified Domain Lifecycle State Models](../images/system-lifecycles.svg)
-
-### 4.1 Canonical 10-State Order State Machine (ADR-005)
-
-```mermaid
-stateDiagram-v2
-    [*] --> PENDING : Checkout Accepted (Price Locked)
-    PENDING --> AWAITING_PAYMENT : Inventory & Promotion Reserved
-    PENDING --> CANCELLATION_PENDING : Partial Reservation Failed
-    PENDING --> CANCELLED : Reservation Failed (Nothing Reserved)
-
-    AWAITING_PAYMENT --> CONFIRMED : Verified PaymentSucceeded / Authorized
-    AWAITING_PAYMENT --> CANCELLATION_PENDING : PaymentFailed / Reservation Expired / Cancelled
-
-    CONFIRMED --> PROCESSING : ShipmentCreated
-    CONFIRMED --> CANCELLATION_PENDING : Post-Confirm Cancellation Requested
-
-    PROCESSING --> SHIPPED : ShipmentDispatched
-    PROCESSING --> CANCELLATION_PENDING : Pre-Dispatch Cancellation
-
-    SHIPPED --> DELIVERED : ShipmentDelivered
-    DELIVERED --> COMPLETED : Settlement / Return Window Closed
-    COMPLETED --> [*]
-
-    CANCELLATION_PENDING --> CANCELLED : All Compensations Completed
-    CANCELLATION_PENDING --> COMPENSATION_REQUIRED : Compensation Retries Exhausted
-
-    CANCELLED --> COMPENSATION_REQUIRED : Late Payment Auto-Refund Failed
-    COMPENSATION_REQUIRED --> CANCELLED : Audited Operator Recovery
-    COMPENSATION_REQUIRED --> CONFIRMED : Audited Operator Recovery
-```
-
-### 4.2 Payment & Refund Lifecycle State Machine (ADR-004)
-
-```mermaid
-stateDiagram-v2
-    [*] --> CREATED : Initiate Payment (Idempotency Key)
-    CREATED --> PENDING : Provider Session Created
-    PENDING --> AUTHORIZED : Provider Authorized (2-Step Capture)
-    PENDING --> SUCCEEDED : Signed Webhook Confirmed
-    PENDING --> FAILED : Declined / Expired
-    PENDING --> CANCELLED : Customer Cancelled
-
-    AUTHORIZED --> SUCCEEDED : Capture Confirmed
-    AUTHORIZED --> VOIDED : Auth Voided (Order Cancelled)
-
-    SUCCEEDED --> PARTIALLY_REFUNDED : Partial Refund Completed
-    SUCCEEDED --> REFUNDED : Full / Late-Webhook Auto-Refund
-    PARTIALLY_REFUNDED --> REFUNDED : Remaining Refund Completed
-```
-
-### 4.3 Inventory Reservation Lifecycle State Machine (ADR-005)
-
-```mermaid
-stateDiagram-v2
-    [*] --> AVAILABLE : Initial Sellable Stock
-    AVAILABLE --> RESERVED : Atomic Reservation (available >= qty, 15m TTL)
-    RESERVED --> COMMITTED : OrderConfirmed (Permanent Stock Deduction)
-    RESERVED --> RELEASED : PaymentFailed / Order Cancelled
-    RESERVED --> EXPIRED : 15m TTL Sweep (Unpaid Order)
-    RELEASED --> AVAILABLE : Stock Returned to Sellable Pool
-    EXPIRED --> AVAILABLE : Stock Returned to Sellable Pool
-```
-
-### 4.4 Shipment & Promotion Quota Lifecycles (ADR-003 & ADR-005)
-
-```mermaid
-stateDiagram-v2
-    [*] --> CREATED : OrderConfirmed Received
-    CREATED --> DISPATCHED : Carrier Pickup (ShipmentDispatched)
-    DISPATCHED --> DELIVERED : Carrier Signed Webhook (ShipmentDelivered)
-    DISPATCHED --> DELIVERY_FAILED : Carrier Exception / Return
-    DELIVERED --> [*]
-```
+<p align="center">
+  <a href="../images/checkout-to-fulfillment-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/checkout-to-fulfillment-flow.svg" alt="End-to-End Checkout, Payment, Inventory, Refund & Security Flow" width="100%" />
+  </a>
+  <br />
+  <em>Complete gated commerce pipeline from Cart &amp; Price Lock through Atomic Reservation, Gated Payment, Fulfillment, Failure Rollbacks, Late-Webhook Auto-Refund &amp; Governance — <a href="../images/checkout-to-fulfillment-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 5. Phased Deployment Roadmap (ADR-001 Section 2.1)
+## 5. Orchestrated Order Saga & Compensation Flow (ADR-005)
 
-To avoid premature operational overhead for a small engineering team (SRS Section 2.5), strict logical service boundaries and isolated schemas are enforced from Day 1 while physical deployment scales in two phases:
-
-```mermaid
-flowchart LR
-    subgraph Phase1 ["Phase 1: Initial Launch (4 Deployable Units, Isolated Schemas)"]
-        U1["Unit 1: API Gateway + User & Auth"]
-        U2["Unit 2: Catalog + Cart + Promotion"]
-        U3["Unit 3: Order + Inventory + Payment"]
-        U4["Unit 4: Shipping + Notify + Audit + Reporting"]
-    end
-
-    subgraph Phase2 ["Phase 2: Scale-Out Target (11 Independent Microservices)"]
-        S1["User & Auth"]
-        S2["Product Catalog + CQRS"]
-        S3["Shopping Cart"]
-        S4["Promotion"]
-        S5["Order Management"]
-        S6["Inventory"]
-        S7["Payment"]
-        S8["Shipping"]
-        S9["Notification"]
-        S10["Audit (WORM)"]
-        S11["Reporting & Analytics (OLAP)"]
-    end
-
-    Phase1 -->|"Extract by Traffic & Team Growth"| Phase2
-```
+<p align="center">
+  <a href="../images/order-saga-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/order-saga-flow.svg" alt="Orchestrated Order Saga Flow" width="100%" />
+  </a>
+  <br />
+  <em>Reservation-first Order Saga orchestration, post-confirmation fan-out, and deterministic compensation — <a href="../images/order-saga-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 6. Hybrid Event-Driven Architecture (Mediator + Broker Topology)
+## 6. Payment Security, Signed Webhooks, Reconciliation & Refund Ledger (ADR-004)
 
-![Hybrid Event-Driven Kafka Architecture](../images/event-driven-kafka-architecture.svg)
+<p align="center">
+  <a href="../images/payment-refund-reconciliation.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/payment-refund-reconciliation.svg" alt="Payment Security, Webhook Verification & Refund Architecture" width="100%" />
+  </a>
+  <br />
+  <em>PCI-minimized hosted checkout, 5-point HMAC webhook validation, ambiguous timeout reconciliation, late-webhook auto-refund, and audited refund ledger — <a href="../images/payment-refund-reconciliation.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 7. Multi-Layer Caching & Polyglot Data Architecture (ADR-007)
+## 7. Flash-Sale Inventory Concurrency & Zero-Oversell Architecture (QAS-2)
 
-![Multi-Layer Caching and Polyglot Data Architecture](../images/caching-and-data-architecture.svg)
+<p align="center">
+  <a href="../images/inventory-concurrency-locking.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/inventory-concurrency-locking.svg" alt="Flash-Sale Inventory Concurrency & Zero-Oversell Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Never-Cache PostgreSQL ACID row locking (100 concurrent buyers for last 1 unit → 0 oversells), 15m TTL expiry recovery, and async CQRS badge sync — <a href="../images/inventory-concurrency-locking.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
-## 8. End-to-End Architecture & Technology Stack Blueprint
+## 8. Zero-Trust AuthN, Local JWKS, RBAC, IDOR & Privacy Architecture (ADR-006)
 
-![End-to-End Architecture and Technology Stack Blueprint](../images/tech-stack-blueprint.svg)
+<p align="center">
+  <a href="../images/security-zero-trust-flow.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/security-zero-trust-flow.svg" alt="Zero-Trust Authentication, RBAC, IDOR & Privacy Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Edge TLS 1.3 + Local JWKS verification (zero auth SPOF), coarse RBAC, internal mTLS, fine-grained service IDOR check, WORM audit &amp; GDPR Crypto-Shredding — <a href="../images/security-zero-trust-flow.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 9. Unified Domain Lifecycle State Models (ADR-004 & ADR-005)
+
+<p align="center">
+  <a href="../images/system-lifecycles.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/system-lifecycles.svg" alt="Unified Domain Lifecycle State Models" width="100%" />
+  </a>
+  <br />
+  <em>Canonical 10-State Order Machine, Payment &amp; Refund Lifecycle, Inventory Reservation TTL, Promotion Quota Rollback &amp; Post-Confirm Shipping — <a href="../images/system-lifecycles.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 10. Hybrid Event-Driven Architecture (Apache Kafka + Outbox CDC)
+
+<p align="center">
+  <a href="../images/event-driven-kafka-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/event-driven-kafka-architecture.svg" alt="Hybrid Event-Driven Kafka Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Mediator + Broker Event-Driven Architecture over Apache Kafka with Mandatory Transactional Outbox, Schema Registry &amp; Retry/DLT — <a href="../images/event-driven-kafka-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 11. Multi-Layer Caching & Polyglot Data Architecture (ADR-007)
+
+<p align="center">
+  <a href="../images/caching-and-data-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/caching-and-data-architecture.svg" alt="Multi-Layer Caching and Polyglot Data Architecture" width="100%" />
+  </a>
+  <br />
+  <em>4-Layer Read Scaling (CDN → Gateway → Redis → OpenSearch) alongside the Strict Never-Cache PostgreSQL ACID Zone — <a href="../images/caching-and-data-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 12. Simplified Bounded-Context Domain ERD (Database-per-Service)
+
+<p align="center">
+  <a href="../images/bounded-context-erd.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/bounded-context-erd.svg" alt="Simplified Bounded-Context Domain ERD" width="100%" />
+  </a>
+  <br />
+  <em>8 isolated service-owned database schemas linked strictly via opaque IDs (zero cross-DB foreign keys) — <a href="../images/bounded-context-erd.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 13. End-to-End Architecture & 7-Layer Technology Stack Blueprint
+
+<p align="center">
+  <a href="../images/tech-stack-blueprint.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/tech-stack-blueprint.svg" alt="End-to-End Architecture and Technology Stack Blueprint" width="100%" />
+  </a>
+  <br />
+  <em>Complete 7-layer production technology stack aligned with ADR-001 through ADR-008 &amp; SRS v3.3 — <a href="../images/tech-stack-blueprint.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 14. CI/CD Quality Gates, Observability & Disaster Recovery (ADR-008)
+
+<p align="center">
+  <a href="../images/observability-resilience-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/observability-resilience-architecture.svg" alt="CI/CD Quality Gates, Observability & Disaster Recovery Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Automated CI/CD pipeline, OpenTelemetry 3 pillars, QAS-3 Circuit Breaker isolation &amp; QAS-6 Multi-AZ WAL PITR — <a href="../images/observability-resilience-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 15. Hybrid Architecture Pattern Synergy
+
+<p align="center">
+  <a href="../images/architecture-pattern-synergy.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/architecture-pattern-synergy.svg" alt="Hybrid Architecture Pattern Synergy" width="100%" />
+  </a>
+  <br />
+  <em>How Mediator EDA, Broker Kafka, CQRS Caching &amp; Microkernel Plug-ins offset Microservices trade-offs — <a href="../images/architecture-pattern-synergy.svg">Open Full-Page Vector View ↗</a></em>
+</p>
+
+---
+
+## 16. Phased Deployment Roadmap (ADR-001 Section 2.1)
+
+To avoid premature operational overhead for a small engineering team, strict logical boundaries and isolated schemas are enforced from Day 1 while physical deployment scales in two phases:
+
+| Phase | Deployment Topology | Services Grouped (Isolated DB Schemas) |
+|---|---|---|
+| **Phase 1 (MVP Launch)** | **4 Coarse-Grained Deployable Units** | **Unit 1:** API Gateway + User & Auth · **Unit 2:** Catalog + Cart + Promotion · **Unit 3:** Order + Inventory + Payment · **Unit 4:** Shipping + Notify + Audit + Reporting |
+| **Phase 2 (Scale-Out)** | **11 Independent Microservices** | Independent pods & autoscaling extracted per traffic bottleneck (e.g., Catalog read spikes, Inventory flash-sale locks, Payment webhook isolation) with zero schema rewrites |

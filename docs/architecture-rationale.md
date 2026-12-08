@@ -22,23 +22,21 @@ Every architectural style carries measurable trade-offs across six core quality 
 
 ### 1.2 Pattern Synergy Diagram
 
-```mermaid
-flowchart TB
-    subgraph Synergy ["How Our Hybrid Architecture Eliminates Each Pattern's Weakness"]
-        MS["Microservices Architecture\nDomain Autonomy & Targeted Scaling\nWeakness: Low Perf on Distributed Joins"]
-        MED["EDA: Mediator Topology\nOrder Management Saga Orchestrator\nSolves: Multi-Step Checkout & Compensation"]
-        BRK["EDA: Broker Topology\nApache Kafka Post-Confirm Fan-Out\nSolves: Zero Coupling to Downstream"]
-        CQRS["CQRS + Multi-Layer Cache (ADR-007)\nOpenSearch + Redis + Edge CDN\nSolves: Microservices Low Performance"]
-        MK["Embedded Microkernel (Plug-in)\nPayment / Shipping / Promo Adapters\nSolves: External Vendor Lock-in"]
-    end
+<p align="center">
+  <a href="../images/architecture-pattern-synergy.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/architecture-pattern-synergy.svg" alt="Hybrid Architecture Pattern Synergy" width="100%" />
+  </a>
+  <br />
+  <em>How Mediator EDA, Broker Kafka, CQRS Caching &amp; Microkernel Plug-ins Offset Microservices Trade-offs — <a href="../images/architecture-pattern-synergy.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
-    MS -->|"Gated Transactional Path"| MED
-    MED -->|"OrderConfirmed Fan-Out"| BRK
-    MS -->|"90%+ Storefront Reads (< 2s)"| CQRS
-    MS -->|"External Provider Boundary"| MK
-```
-
-![Hybrid Event-Driven Architecture](../images/event-driven-kafka-architecture.svg)
+<p align="center">
+  <a href="../images/event-driven-kafka-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/event-driven-kafka-architecture.svg" alt="Hybrid Event-Driven Architecture" width="100%" />
+  </a>
+  <br />
+  <em>Hybrid Mediator + Broker Event-Driven Architecture over Apache Kafka — <a href="../images/event-driven-kafka-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ---
 
@@ -59,7 +57,13 @@ No single database engine excels simultaneously at high-contention ACID inventor
 
 ## 3. Multi-Layer Caching Strategy & Failure Defenses
 
-![Multi-Layer Caching & Polyglot Data Architecture](../images/caching-and-data-architecture.svg)
+<p align="center">
+  <a href="../images/caching-and-data-architecture.svg" title="Open Full-Page Vector Diagram (Infinite Zoom)">
+    <img src="../images/caching-and-data-architecture.svg" alt="Multi-Layer Caching & Polyglot Data Architecture" width="100%" />
+  </a>
+  <br />
+  <em>4-Layer Read Caching &amp; Strict Never-Cache ACID Boundary (ADR-007) — <a href="../images/caching-and-data-architecture.svg">Open Full-Page Vector View ↗</a></em>
+</p>
 
 ### 3.1 Why Redis 7+ Cluster Beats Alternatives
 
@@ -98,7 +102,7 @@ The following operations MUST **bypass all caches** and execute against authorit
 
 ## 4. Related Documents
 
-- [Software Requirements Specification (SRS v3.0)](../Software%20Requirements%20Specification.md)
+- [Software Requirements Specification (SRS v3.3)](../Software%20Requirements%20Specification.md)
 - [Architecture Diagrams (C4, EDA, Caching & Saga)](./architecture-diagrams.md)
 - [API & Kafka Event Contract Catalog](./api-and-event-contracts.md)
 - [ADR-001](../adrs/ADR-001.md) through [ADR-008](../adrs/ADR-008.md)

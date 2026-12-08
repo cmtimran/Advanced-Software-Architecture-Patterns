@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 730" width="1160" height="730" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;display:block;margin:0 auto;" font-family="Inter, Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1"/>
+    </pattern>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#020617" flood-opacity="0.06"/>
+    </filter>
+    <filter id="frameShadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+    <marker id="ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+    <marker id="ar-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16A34A"/>
+    </marker>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="ar-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <!-- Safe Outer Breathing Margin (Prevents Edge Clipping on Full-Page / 400%+ Zoom) -->
+  <rect width="1160" height="730" fill="#FFFFFF"/>
+
+  <g transform="translate(20, 20)">
+    <rect width="1120" height="690" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" filter="url(#frameShadow)"/>
+    <rect x="2" y="2" width="1116" height="686" rx="14" fill="url(#dots)" opacity="0.85"/>
+
+    <!-- Header -->
+    <text x="560" y="44" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A" letter-spacing="-0.3">Payment Security, Webhook Verification &amp; Refund Architecture (ADR-004)</text>
+    <text x="560" y="67" text-anchor="middle" font-size="12.5" fill="#64748B">PCI-Minimized Hosted Checkout  ·  Zero Double-Charges  ·  Late-Webhook Auto-Refund  ·  Independent Refund Ledger</text>
+
+    
+        <g filter="url(#cardShadow)">
+          <rect x="36" y="94" width="510" height="266" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.6"/>
+          <rect x="36" y="94" width="510" height="46" rx="14" fill="#F0F9FF"/>
+          <rect x="50" y="102" width="30" height="30" rx="9" fill="#FFFFFF"/><g transform="translate(56.6,108.6) scale(0.700)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g>
+          <text x="92" y="122" font-size="12.5" font-weight="700" fill="#0284C7">1. SECURE PAYMENT &amp; SIGNED WEBHOOKS</text>
+        
+<circle cx="62" cy="162" r="9.5" fill="#F0F9FF" stroke="#BAE6FD"/>
+<text x="62" y="166" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">1</text>
+<text x="80" y="166" font-size="11.5" font-weight="700" fill="#0F172A">Initiation Gate:</text>
+<text x="80" y="183" font-size="10.8" fill="#475569">Runs ONLY after InventoryReserved; deterministic key = orderId+attemptId.</text>
+<circle cx="62" cy="209" r="9.5" fill="#F0F9FF" stroke="#BAE6FD"/>
+<text x="62" y="213" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">2</text>
+<text x="80" y="213" font-size="11.5" font-weight="700" fill="#0F172A">Zero Card Exposure:</text>
+<text x="80" y="230" font-size="10.8" fill="#475569">Provider-hosted checkout fields (Stripe/Adyen); zero PAN/CVV stored internally.</text>
+<circle cx="62" cy="256" r="9.5" fill="#F0F9FF" stroke="#BAE6FD"/>
+<text x="62" y="260" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">3</text>
+<text x="80" y="260" font-size="11.5" font-weight="700" fill="#0F172A">5-Point Webhook Check:</text>
+<text x="80" y="277" font-size="10.8" fill="#475569">Verify HMAC signature, ≤ 5m timestamp replay, amount, currency &amp; tx ID.</text>
+<circle cx="62" cy="303" r="9.5" fill="#F0F9FF" stroke="#BAE6FD"/>
+<text x="62" y="307" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284C7">4</text>
+<text x="80" y="307" font-size="11.5" font-weight="700" fill="#0F172A">Authoritative Outbox:</text>
+<text x="80" y="324" font-size="10.8" fill="#475569">Updates Payment PG + writes PaymentSucceeded atomically (never browser redirect).</text>
+</g>
+
+        <g filter="url(#cardShadow)">
+          <rect x="574" y="94" width="510" height="266" rx="14" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.6"/>
+          <rect x="574" y="94" width="510" height="46" rx="14" fill="#FFFBEB"/>
+          <rect x="588" y="102" width="30" height="30" rx="9" fill="#FFFFFF"/><g transform="translate(594.6,108.6) scale(0.700)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></g>
+          <text x="630" y="122" font-size="12.5" font-weight="700" fill="#D97706">2. AMBIGUOUS TIMEOUT RECONCILIATION</text>
+        
+<circle cx="600" cy="162" r="9.5" fill="#FFFBEB" stroke="#FDE68A"/>
+<text x="600" y="166" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D97706">1</text>
+<text x="618" y="166" font-size="11.5" font-weight="700" fill="#0F172A">Never Assume Failure:</text>
+<text x="618" y="183" font-size="10.8" fill="#475569">An 8s provider timeout may have succeeded on the gateway side.</text>
+<circle cx="600" cy="209" r="9.5" fill="#FFFBEB" stroke="#FDE68A"/>
+<text x="600" y="213" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D97706">2</text>
+<text x="618" y="213" font-size="11.5" font-weight="700" fill="#0F172A">Hold in PENDING:</text>
+<text x="618" y="230" font-size="10.8" fill="#475569">Payment stays PENDING; Order stays AWAITING_PAYMENT — blocks unsafe retries.</text>
+<circle cx="600" cy="256" r="9.5" fill="#FFFBEB" stroke="#FDE68A"/>
+<text x="600" y="260" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D97706">3</text>
+<text x="618" y="260" font-size="11.5" font-weight="700" fill="#0F172A">Circuit Breaker + Query:</text>
+<text x="618" y="277" font-size="10.8" fill="#475569">Background reconciler queries Provider Status API (with Circuit Breaker).</text>
+<circle cx="600" cy="303" r="9.5" fill="#FFFBEB" stroke="#FDE68A"/>
+<text x="600" y="307" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D97706">4</text>
+<text x="618" y="307" font-size="11.5" font-weight="700" fill="#0F172A">Deterministic Resolution:</text>
+<text x="618" y="324" font-size="10.8" fill="#475569">Once verified, emits PaymentSucceeded or PaymentFailed via Outbox.</text>
+</g>
+
+        <g filter="url(#cardShadow)">
+          <rect x="36" y="386" width="510" height="266" rx="14" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.6"/>
+          <rect x="36" y="386" width="510" height="46" rx="14" fill="#FEF2F2"/>
+          <rect x="50" y="394" width="30" height="30" rx="9" fill="#FFFFFF"/><g transform="translate(56.6,400.6) scale(0.700)" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></g>
+          <text x="92" y="414" font-size="12.5" font-weight="700" fill="#DC2626">3. LATE WEBHOOK AFTER 15m TTL EXPIRY</text>
+        
+<circle cx="62" cy="454" r="9.5" fill="#FEF2F2" stroke="#FECACA"/>
+<text x="62" y="458" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">1</text>
+<text x="80" y="458" font-size="11.5" font-weight="700" fill="#0F172A">The Race Condition:</text>
+<text x="80" y="475" font-size="10.8" fill="#475569">Stock reservation expires at 15m (Order CANCELLED); paid webhook arrives at 16m.</text>
+<circle cx="62" cy="501" r="9.5" fill="#FEF2F2" stroke="#FECACA"/>
+<text x="62" y="505" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">2</text>
+<text x="80" y="505" font-size="11.5" font-weight="700" fill="#0F172A">Zero Oversell Rule:</text>
+<text x="80" y="522" font-size="10.8" fill="#475569">Order Management detects CANCELLED state &amp; REJECTS order confirmation.</text>
+<circle cx="62" cy="548" r="9.5" fill="#FEF2F2" stroke="#FECACA"/>
+<text x="62" y="552" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">3</text>
+<text x="80" y="552" font-size="11.5" font-weight="700" fill="#0F172A">Automatic Auto-Refund:</text>
+<text x="80" y="569" font-size="10.8" fill="#475569">Emits LatePaymentRefundRequested with deterministic refund idempotency key.</text>
+<circle cx="62" cy="595" r="9.5" fill="#FEF2F2" stroke="#FECACA"/>
+<text x="62" y="599" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">4</text>
+<text x="80" y="599" font-size="11.5" font-weight="700" fill="#0F172A">P1 Escalation Safety:</text>
+<text x="80" y="616" font-size="10.8" fill="#475569">If provider refund fails after retries → COMPENSATION_REQUIRED + P1 alert.</text>
+</g>
+
+        <g filter="url(#cardShadow)">
+          <rect x="574" y="386" width="510" height="266" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.6"/>
+          <rect x="574" y="386" width="510" height="46" rx="14" fill="#F5F3FF"/>
+          <rect x="588" y="394" width="30" height="30" rx="9" fill="#FFFFFF"/><g transform="translate(594.6,400.6) scale(0.700)" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></g>
+          <text x="630" y="414" font-size="12.5" font-weight="700" fill="#7C3AED">4. AUDITED REFUNDS, VOIDS &amp; LEDGER</text>
+        
+<circle cx="600" cy="454" r="9.5" fill="#F5F3FF" stroke="#DDD6FE"/>
+<text x="600" y="458" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">1</text>
+<text x="618" y="458" font-size="11.5" font-weight="700" fill="#0F172A">Separate Ledger Records:</text>
+<text x="618" y="475" font-size="10.8" fill="#475569">Refunds carry independent refundId &amp; status — never overwrite original payment.</text>
+<circle cx="600" cy="501" r="9.5" fill="#F5F3FF" stroke="#DDD6FE"/>
+<text x="600" y="505" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">2</text>
+<text x="618" y="505" font-size="11.5" font-weight="700" fill="#0F172A">Pre-Capture vs Post:</text>
+<text x="618" y="522" font-size="10.8" fill="#475569">Authorized orders trigger Payment Void; captured orders trigger Refund.</text>
+<circle cx="600" cy="548" r="9.5" fill="#F5F3FF" stroke="#DDD6FE"/>
+<text x="600" y="552" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">3</text>
+<text x="618" y="552" font-size="11.5" font-weight="700" fill="#0F172A">Strict Admin Security:</text>
+<text x="618" y="569" font-size="10.8" fill="#475569">Manual refunds require ADMIN role + MFA + Idempotency-Key + WORM Audit.</text>
+<circle cx="600" cy="595" r="9.5" fill="#F5F3FF" stroke="#DDD6FE"/>
+<text x="600" y="599" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7C3AED">4</text>
+<text x="618" y="599" font-size="11.5" font-weight="700" fill="#0F172A">Inventory &amp; Notify Sync:</text>
+<text x="618" y="616" font-size="10.8" fill="#475569">RefundCompleted notifies customer &amp; triggers policy-based restocking.</text>
+</g>
+  </g>
+</svg>
