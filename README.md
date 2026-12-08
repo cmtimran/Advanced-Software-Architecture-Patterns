@@ -41,25 +41,39 @@ Our **Hybrid Architecture** eliminates every individual weakness:
 
 ## 3. Core Architecture Diagrams
 
-### 3.1 C4 Level 1 — System Context
+To keep the repository overview clean and scannable, the flagship **C4 Container Architecture** is shown directly below, while deep-dive views expand on click (all 7 diagrams are also cataloged in [Architecture Diagrams](./docs/architecture-diagrams.md)).
 
-![C4 System Context Diagram](./images/c4-system-context.svg)
-
-### 3.2 C4 Level 2 — Container & Microservices Topology
+### 3.1 C4 Level 2 — Container & Microservices Architecture
 
 ![C4 Container Architecture Diagram](./images/c4-container-architecture.svg)
 
-### 3.3 Hybrid Event-Driven Architecture (Mediator + Broker over Kafka)
+<details>
+<summary><strong>Expand: C4 Level 1 — System Context Diagram</strong></summary>
+
+![C4 System Context Diagram](./images/c4-system-context.svg)
+
+</details>
+
+<details>
+<summary><strong>Expand: Orchestrated Order Saga & Compensation Flow (ADR-005)</strong></summary>
+
+![Orchestrated Order Saga Flow](./images/order-saga-flow.svg)
+
+</details>
+
+<details>
+<summary><strong>Expand: Hybrid Event-Driven Architecture (Apache Kafka + Outbox CDC)</strong></summary>
 
 ![Hybrid Event-Driven Kafka Architecture](./images/event-driven-kafka-architecture.svg)
 
-### 3.4 Multi-Layer Caching & Polyglot Data Architecture
+</details>
+
+<details>
+<summary><strong>Expand: 4-Layer Caching & Never-Cache ACID Architecture (ADR-007)</strong></summary>
 
 ![Multi-Layer Caching and Polyglot Data Architecture](./images/caching-and-data-architecture.svg)
 
-### 3.5 Orchestrated Order Saga & Compensation Flow
-
-![Orchestrated Order Saga Flow](./images/order-saga-flow.svg)
+</details>
 
 ---
 

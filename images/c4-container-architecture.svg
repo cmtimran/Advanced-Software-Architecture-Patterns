@@ -1,210 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 920" width="1320" height="920" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" width="1120" height="760" font-family="Inter, Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
-    </marker>
-    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
-    </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
-    </marker>
-    <filter id="sh" x="-4%" y="-4%" width="108%" height="108%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.07"/>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1"/>
+    </pattern>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#020617" flood-opacity="0.06"/>
     </filter>
+    <marker id="ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+    <marker id="ar-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748B"/>
+    </marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16A34A"/>
+    </marker>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="ar-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7C3AED"/>
+    </marker>
   </defs>
 
-  <rect width="1320" height="920" fill="#f8fafc" rx="12"/>
-  <rect x="14" y="14" width="1292" height="892" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+  <rect width="1120" height="760" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1116" height="756" rx="14" fill="url(#dots)" opacity="0.85"/>
 
-  <!-- Title -->
-  <text x="660" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">C4 Level 2: Container &amp; Microservices Architecture</text>
-  <text x="660" y="69" text-anchor="middle" font-size="12.5" fill="#64748b">11 Logical Business Services • API Gateway/BFF • Database-per-Service • CQRS Read Scaling • Apache Kafka + Schema Registry</text>
+  <!-- Header -->
+  <text x="560" y="44" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A" letter-spacing="-0.3">C4 Level 2: Container &amp; Microservices Architecture</text>
+  <text x="560" y="67" text-anchor="middle" font-size="12.5" fill="#64748B">11 Logical Services  ·  Database-per-Service  ·  CQRS Read Scaling  ·  Apache Kafka Backbone</text>
 
-  <!-- Layer 1: Clients -->
-  <g filter="url(#sh)">
-    <rect x="260" y="92" width="240" height="58" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
-    <text x="380" y="116" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e3a8a">Customer Storefront</text>
-    <text x="380" y="135" text-anchor="middle" font-size="11" fill="#475569">Responsive Web / Mobile Browser</text>
-  </g>
-  <g filter="url(#sh)">
-    <rect x="540" y="92" width="240" height="58" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-    <text x="660" y="116" text-anchor="middle" font-size="13.5" font-weight="700" fill="#78350f">Administration Portal</text>
-    <text x="660" y="135" text-anchor="middle" font-size="11" fill="#475569">Admin, Support &amp; Operator UI (MFA)</text>
-  </g>
-  <g filter="url(#sh)">
-    <rect x="820" y="92" width="240" height="58" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
-    <text x="940" y="116" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">External Webhooks</text>
-    <text x="940" y="135" text-anchor="middle" font-size="11" fill="#475569">Signed Payment &amp; Carrier Callbacks</text>
-  </g>
+  <g filter="url(#cardShadow)">
+<rect x="135" y="92" width="260" height="66" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+<rect x="149" y="108.0" width="34" height="34" rx="9" fill="#F0F9FF"/><g transform="translate(156.5,115.5) scale(0.793)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></g>
+<text x="193" y="121.0" font-size="13.5" font-weight="700" fill="#0F172A">Customer Storefront</text>
+<text x="193" y="139.0" font-size="11" fill="#64748B">Next.js · Web &amp; Mobile</text>
+</g>
+<line x1="265" y1="158" x2="265" y2="190" stroke="#0284C7" stroke-width="1.8" marker-end="url(#ar-blue)"/>
+<g filter="url(#cardShadow)">
+<rect x="430" y="92" width="260" height="66" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4"/>
+<rect x="444" y="108.0" width="34" height="34" rx="9" fill="#FFFBEB"/><g transform="translate(451.5,115.5) scale(0.793)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></g>
+<text x="488" y="121.0" font-size="13.5" font-weight="700" fill="#0F172A">Admin Portal</text>
+<text x="488" y="139.0" font-size="11" fill="#64748B">Staff Operations · MFA</text>
+</g>
+<line x1="560" y1="158" x2="560" y2="190" stroke="#0284C7" stroke-width="1.8" marker-end="url(#ar-blue)"/>
+<g filter="url(#cardShadow)">
+<rect x="725" y="92" width="260" height="66" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="739" y="108.0" width="34" height="34" rx="9" fill="#F1F5F9"/><g transform="translate(746.5,115.5) scale(0.793)" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g>
+<text x="783" y="121.0" font-size="13.5" font-weight="700" fill="#0F172A">External Webhooks</text>
+<text x="783" y="139.0" font-size="11" fill="#64748B">Signed Payment &amp; Carrier</text>
+</g>
+<line x1="855" y1="158" x2="855" y2="190" stroke="#0284C7" stroke-width="1.8" marker-end="url(#ar-blue)"/>
 
-  <!-- Arrows to Gateway -->
-  <path d="M 380 150 L 380 183" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <path d="M 660 150 L 660 183" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <path d="M 940 150 L 940 183" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+    <g filter="url(#cardShadow)">
+      <rect x="60" y="194" width="1000" height="68" rx="14" fill="url(#heroGrad)" stroke="#334155" stroke-width="1.8"/>
+      <rect x="82" y="208" width="40" height="40" rx="9" fill="#0C2538"/><g transform="translate(90.8,216.8) scale(0.933)" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g>
+      <text x="138" y="225" font-size="15.5" font-weight="700" fill="#F8FAFC">API Gateway / BFF Edge Layer (Kong / Envoy)</text>
+      <text x="138" y="246" font-size="11.5" fill="#94A3B8">TLS 1.3  ·  Local JWKS JWT Verification (Zero SPOF)  ·  Coarse RBAC  ·  Redis Rate Limit  ·  Idempotency-Key</text>
+    </g>
+<line x1="210" y1="262" x2="210" y2="296" stroke="#0284C7" stroke-width="1.8" marker-end="url(#ar-blue)"/>
+<line x1="560" y1="262" x2="560" y2="296" stroke="#0284C7" stroke-width="1.8" marker-end="url(#ar-blue)"/>
+<line x1="910" y1="262" x2="910" y2="296" stroke="#0284C7" stroke-width="1.8" marker-end="url(#ar-blue)"/>
+<rect x="40" y="300" width="340" height="292" rx="14" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="56" y="324" font-size="11.5" font-weight="700" fill="#0284C7">Storefront &amp; Identity (Phase 1: Units 1–2)</text>
+<g filter="url(#cardShadow)">
+<rect x="54" y="338" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+<rect x="68" y="349.0" width="34" height="34" rx="9" fill="#F0F9FF"/><g transform="translate(75.5,356.5) scale(0.793)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></g>
+<text x="112" y="362.0" font-size="13.5" font-weight="700" fill="#0F172A">User &amp; Auth</text>
+<text x="112" y="380.0" font-size="11" fill="#64748B">OIDC/JWT · PG + KMS</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="54" y="402" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+<rect x="68" y="413.0" width="34" height="34" rx="9" fill="#F0F9FF"/><g transform="translate(75.5,420.5) scale(0.793)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+<text x="112" y="426.0" font-size="13.5" font-weight="700" fill="#0F172A">Product Catalog</text>
+<text x="112" y="444.0" font-size="11" fill="#64748B">PG + OpenSearch + Redis</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="54" y="466" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+<rect x="68" y="477.0" width="34" height="34" rx="9" fill="#F0F9FF"/><g transform="translate(75.5,484.5) scale(0.793)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></g>
+<text x="112" y="490.0" font-size="13.5" font-weight="700" fill="#0F172A">Shopping Cart</text>
+<text x="112" y="508.0" font-size="11" fill="#64748B">Redis HASH + PG Sync</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="54" y="530" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.4"/>
+<rect x="68" y="541.0" width="34" height="34" rx="9" fill="#F0F9FF"/><g transform="translate(75.5,548.5) scale(0.793)" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></g>
+<text x="112" y="554.0" font-size="13.5" font-weight="700" fill="#0F172A">Promotion</text>
+<text x="112" y="572.0" font-size="11" fill="#64748B">Atomic Caps + Outbox</text>
+</g>
+<line x1="210.0" y1="592" x2="210.0" y2="634" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar-amber)" marker-start="url(#ar-amber)"/>
+<rect x="396" y="300" width="328" height="292" rx="14" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="412" y="324" font-size="11.5" font-weight="700" fill="#D97706">ACID Transaction Core (Unit 3)</text>
+<g filter="url(#cardShadow)">
+<rect x="410" y="338" width="300" height="72" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4"/>
+<rect x="424" y="357.0" width="34" height="34" rx="9" fill="#FFFBEB"/><g transform="translate(431.5,364.5) scale(0.793)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></g>
+<text x="468" y="370.0" font-size="13.5" font-weight="700" fill="#0F172A">Order Management</text>
+<text x="468" y="388.0" font-size="11" fill="#64748B">Saga Orchestrator · PG</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="410" y="424" width="300" height="72" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4"/>
+<rect x="424" y="443.0" width="34" height="34" rx="9" fill="#FFFBEB"/><g transform="translate(431.5,450.5) scale(0.793)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></g>
+<text x="468" y="456.0" font-size="13.5" font-weight="700" fill="#0F172A">Inventory Service</text>
+<text x="468" y="474.0" font-size="11" fill="#64748B">15m TTL Locks · PG</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="410" y="510" width="300" height="72" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4"/>
+<rect x="424" y="529.0" width="34" height="34" rx="9" fill="#FFFBEB"/><g transform="translate(431.5,536.5) scale(0.793)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></g>
+<text x="468" y="542.0" font-size="13.5" font-weight="700" fill="#0F172A">Payment Service</text>
+<text x="468" y="560.0" font-size="11" fill="#64748B">Webhooks · Auto-Refund</text>
+</g>
+<line x1="560.0" y1="592" x2="560.0" y2="634" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar-amber)" marker-start="url(#ar-amber)"/>
+<rect x="740" y="300" width="340" height="292" rx="14" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="756" y="324" font-size="11.5" font-weight="700" fill="#16A34A">Post-Order &amp; Platform Async (Unit 4)</text>
+<g filter="url(#cardShadow)">
+<rect x="754" y="338" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.4"/>
+<rect x="768" y="349.0" width="34" height="34" rx="9" fill="#F0FDF4"/><g transform="translate(775.5,356.5) scale(0.793)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></g>
+<text x="812" y="362.0" font-size="13.5" font-weight="700" fill="#0F172A">Shipping Service</text>
+<text x="812" y="380.0" font-size="11" fill="#64748B">Post-Confirm Only · PG</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="754" y="402" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.4"/>
+<rect x="768" y="413.0" width="34" height="34" rx="9" fill="#F0FDF4"/><g transform="translate(775.5,420.5) scale(0.793)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g>
+<text x="812" y="426.0" font-size="13.5" font-weight="700" fill="#0F172A">Notification</text>
+<text x="812" y="444.0" font-size="11" fill="#64748B">Email / SMS · Retries</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="754" y="466" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.4"/>
+<rect x="768" y="477.0" width="34" height="34" rx="9" fill="#F0FDF4"/><g transform="translate(775.5,484.5) scale(0.793)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+<text x="812" y="490.0" font-size="13.5" font-weight="700" fill="#0F172A">Audit Service</text>
+<text x="812" y="508.0" font-size="11" fill="#64748B">Immutable WORM + S3</text>
+</g>
+<g filter="url(#cardShadow)">
+<rect x="754" y="530" width="312" height="56" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.4"/>
+<rect x="768" y="541.0" width="34" height="34" rx="9" fill="#F0FDF4"/><g transform="translate(775.5,548.5) scale(0.793)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></g>
+<text x="812" y="554.0" font-size="13.5" font-weight="700" fill="#0F172A">Reporting &amp; BI</text>
+<text x="812" y="572.0" font-size="11" fill="#64748B">ClickHouse OLAP Store</text>
+</g>
+<line x1="910.0" y1="592" x2="910.0" y2="634" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar-amber)" marker-start="url(#ar-amber)"/>
 
-  <!-- Layer 2: API Gateway / BFF -->
-  <g filter="url(#sh)">
-    <rect x="160" y="186" width="1000" height="62" rx="10" fill="#0f172a" stroke="#2563eb" stroke-width="2"/>
-    <text x="660" y="211" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">API Gateway / BFF Edge Layer (ADR-006)</text>
-    <text x="660" y="232" text-anchor="middle" font-size="11.5" fill="#93c5fd">TLS 1.3 • Local JWKS JWT Verification (Zero SPOF) • Coarse RBAC • Redis Rate Limiting • Idempotency-Key • Correlation ID</text>
-  </g>
-
-  <!-- Gateway to Service Groups -->
-  <path d="M 310 248 L 310 286" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <path d="M 660 248 L 660 286" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <path d="M 1010 248 L 1010 286" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-
-  <!-- Group A: Identity & Storefront Core (4 Services) -->
-  <rect x="34" y="290" width="405" height="310" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="50" y="312" font-size="12" font-weight="700" fill="#1d4ed8">Identity &amp; Storefront Core (Phase 1 Units 1 &amp; 2)</text>
-
-  <!-- User & Auth -->
-  <g filter="url(#sh)">
-    <rect x="48" y="324" width="180" height="74" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
-    <text x="138" y="346" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">User &amp; Auth</text>
-    <text x="138" y="363" text-anchor="middle" font-size="10.5" fill="#475569">OIDC/JWT, RBAC (4 Roles)</text>
-    <text x="138" y="380" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">DB: PostgreSQL + KMS</text>
-  </g>
-  <!-- Product Catalog -->
-  <g filter="url(#sh)">
-    <rect x="244" y="324" width="182" height="74" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
-    <text x="335" y="346" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Product Catalog</text>
-    <text x="335" y="363" text-anchor="middle" font-size="10.5" fill="#475569">Products, Base Price, Media</text>
-    <text x="335" y="380" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">PG + OpenSearch + Redis</text>
-  </g>
-  <!-- Shopping Cart -->
-  <g filter="url(#sh)">
-    <rect x="48" y="416" width="180" height="74" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
-    <text x="138" y="438" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Shopping Cart</text>
-    <text x="138" y="455" text-anchor="middle" font-size="10.5" fill="#475569">Active Carts, Clear on Confirm</text>
-    <text x="138" y="472" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">DB: Redis (+ PG Backup)</text>
-  </g>
-  <!-- Promotion -->
-  <g filter="url(#sh)">
-    <rect x="244" y="416" width="182" height="74" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
-    <text x="335" y="438" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Promotion</text>
-    <text x="335" y="455" text-anchor="middle" font-size="10.5" fill="#475569">Coupons, Quota Reserve/Free</text>
-    <text x="335" y="472" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">DB: PostgreSQL + Outbox</text>
-  </g>
-  <!-- CQRS / Media Note Box -->
-  <rect x="48" y="508" width="378" height="78" rx="8" fill="#ecfeff" stroke="#06b6d4" stroke-width="1.3"/>
-  <text x="237" y="530" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0e7490">CQRS Read-Scaling &amp; Media Layer (ADR-007)</text>
-  <text x="237" y="548" text-anchor="middle" font-size="10.5" fill="#334155">OpenSearch + Redis join Product + Stock Badge + Promo async (&lt; 2s)</text>
-  <text x="237" y="566" text-anchor="middle" font-size="10.5" fill="#334155">Validated Product Images stored in S3 Object Storage + CDN</text>
-
-  <!-- Group B: Commerce Transaction Core (3 Services) -->
-  <rect x="456" y="290" width="408" height="310" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6 4"/>
-  <text x="472" y="312" font-size="12" font-weight="700" fill="#b45309">Commerce Transaction Core (Phase 1 Unit 3 • Strict ACID)</text>
-
-  <!-- Order Management -->
-  <g filter="url(#sh)">
-    <rect x="472" y="324" width="376" height="84" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
-    <text x="660" y="347" text-anchor="middle" font-size="13.5" font-weight="700" fill="#78350f">Order Management Service (Saga Orchestrator)</text>
-    <text x="660" y="366" text-anchor="middle" font-size="11" fill="#334155">10-State Machine • Price Snapshot • Optimistic Locking (version)</text>
-    <text x="660" y="384" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b45309">DB: PostgreSQL + Mandatory Transactional Outbox</text>
-  </g>
-  <!-- Inventory -->
-  <g filter="url(#sh)">
-    <rect x="472" y="428" width="180" height="84" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
-    <text x="562" y="451" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Inventory Service</text>
-    <text x="562" y="468" text-anchor="middle" font-size="10.5" fill="#475569">Atomic TTL Reservations</text>
-    <text x="562" y="483" text-anchor="middle" font-size="10.5" fill="#475569">Commit / Release Stock</text>
-    <text x="562" y="500" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">PostgreSQL + Outbox</text>
-  </g>
-  <!-- Payment -->
-  <g filter="url(#sh)">
-    <rect x="668" y="428" width="180" height="84" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
-    <text x="758" y="451" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Payment Service</text>
-    <text x="758" y="468" text-anchor="middle" font-size="10.5" fill="#475569">Provider Isolation, Webhooks</text>
-    <text x="758" y="483" text-anchor="middle" font-size="10.5" fill="#475569">Idempotency &amp; Auto-Refund</text>
-    <text x="758" y="500" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">PostgreSQL + Outbox</text>
-  </g>
-  <!-- Internal Sync Note -->
-  <rect x="472" y="528" width="376" height="58" rx="8" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.2"/>
-  <text x="660" y="549" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">mTLS Sync (Circuit Breaker + Timeout)</text>
-  <text x="660" y="568" text-anchor="middle" font-size="10.5" fill="#78350f">Order → Payment initiated ONLY after Inventory/Promo Reserved</text>
-
-  <!-- Group C: Post-Order & Platform Async (4 Services) -->
-  <rect x="880" y="290" width="406" height="310" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="896" y="312" font-size="12" font-weight="700" fill="#15803d">Post-Order &amp; Platform Async (Phase 1 Unit 4)</text>
-
-  <!-- Shipping -->
-  <g filter="url(#sh)">
-    <rect x="894" y="324" width="182" height="82" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-    <text x="985" y="346" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Shipping Service</text>
-    <text x="985" y="363" text-anchor="middle" font-size="10.5" fill="#475569">Triggered on OrderConfirmed</text>
-    <text x="985" y="378" text-anchor="middle" font-size="10.5" fill="#475569">Carrier API &amp; Tracking</text>
-    <text x="985" y="395" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">PostgreSQL + Outbox</text>
-  </g>
-  <!-- Notification -->
-  <g filter="url(#sh)">
-    <rect x="1090" y="324" width="182" height="82" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-    <text x="1181" y="346" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Notification</text>
-    <text x="1181" y="363" text-anchor="middle" font-size="10.5" fill="#475569">Email / SMS Alerts</text>
-    <text x="1181" y="378" text-anchor="middle" font-size="10.5" fill="#475569">Retries &amp; Delivery Status</text>
-    <text x="1181" y="395" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">PostgreSQL</text>
-  </g>
-  <!-- Audit Service (Separated) -->
-  <g filter="url(#sh)">
-    <rect x="894" y="424" width="182" height="88" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
-    <text x="985" y="446" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4c1d95">Audit Service</text>
-    <text x="985" y="463" text-anchor="middle" font-size="10.5" fill="#475569">Immutable Compliance Log</text>
-    <text x="985" y="478" text-anchor="middle" font-size="10.5" fill="#475569">Tamper-Evident (FR-10.7)</text>
-    <text x="985" y="497" text-anchor="middle" font-size="10" font-weight="600" fill="#6d28d9">WORM PG + S3 Object Lock</text>
-  </g>
-  <!-- Reporting & Analytics (Separated) -->
-  <g filter="url(#sh)">
-    <rect x="1090" y="424" width="182" height="88" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
-    <text x="1181" y="446" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">Reporting &amp; BI</text>
-    <text x="1181" y="463" text-anchor="middle" font-size="10.5" fill="#475569">Sales, Stock &amp; Ops Reports</text>
-    <text x="1181" y="478" text-anchor="middle" font-size="10.5" fill="#475569">Eventually Consistent</text>
-    <text x="1181" y="497" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">ClickHouse / OLAP Store</text>
-  </g>
-  <!-- Observability Note -->
-  <rect x="894" y="528" width="378" height="58" rx="8" fill="#dcfce7" stroke="#22c55e" stroke-width="1.2"/>
-  <text x="1083" y="549" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Centralized Observability (OpenTelemetry)</text>
-  <text x="1083" y="568" text-anchor="middle" font-size="10.5" fill="#14532d">Structured Logs • Distributed Traces • Metrics • DLT Alerts</text>
-
-  <!-- Layer 4: Event Streaming Backbone (Apache Kafka) -->
-  <path d="M 237 600 L 237 652" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)" marker-start="url(#arr-amber)"/>
-  <path d="M 660 600 L 660 652" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)" marker-start="url(#arr-amber)"/>
-  <path d="M 1083 600 L 1083 652" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)" marker-start="url(#arr-amber)"/>
-
-  <g filter="url(#sh)">
-    <rect x="70" y="656" width="1180" height="74" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
-    <text x="660" y="684" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fef3c7">Apache Kafka Event Backbone + Schema Registry (Avro / JSON Schema • mTLS &amp; Topic ACLs)</text>
-    <text x="660" y="706" text-anchor="middle" font-size="11.5" fill="#e2e8f0">Partition Keys: orderId / productId • Debezium CDC Outbox Relay • Non-Blocking Retry Topics &amp; Dead-Letter Topics (*.dlt) • PII-Minimized Payloads</text>
-  </g>
-
-  <!-- Layer 5: External Integrations -->
-  <path d="M 220 730 L 220 792" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-  <path d="M 520 730 L 520 792" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-  <path d="M 800 730 L 800 792" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-  <path d="M 1100 730 L 1100 792" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-
-  <g filter="url(#sh)">
-    <rect x="70" y="796" width="270" height="82" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="205" y="822" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">S3 Object Storage &amp; CDN</text>
-    <text x="205" y="842" text-anchor="middle" font-size="11" fill="#475569">Product Images + WORM Audit</text>
-    <text x="205" y="860" text-anchor="middle" font-size="10.5" fill="#64748b">Used by Catalog &amp; Audit</text>
-  </g>
-  <g filter="url(#sh)">
-    <rect x="374" y="796" width="270" height="82" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="509" y="822" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">External Payment Provider</text>
-    <text x="509" y="842" text-anchor="middle" font-size="11" fill="#475569">Hosted Checkout + Signed Webhooks</text>
-    <text x="509" y="860" text-anchor="middle" font-size="10.5" fill="#64748b">Isolated inside Payment Service</text>
-  </g>
-  <g filter="url(#sh)">
-    <rect x="678" y="796" width="270" height="82" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="813" y="822" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">External Shipping Carrier</text>
-    <text x="813" y="842" text-anchor="middle" font-size="11" fill="#475569">Labels &amp; Delivery Tracking API</text>
-    <text x="813" y="860" text-anchor="middle" font-size="10.5" fill="#64748b">Isolated inside Shipping Service</text>
-  </g>
-  <g filter="url(#sh)">
-    <rect x="982" y="796" width="268" height="82" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-    <text x="1116" y="822" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Email / SMS Gateways</text>
-    <text x="1116" y="842" text-anchor="middle" font-size="11" fill="#475569">SES / SendGrid / Twilio</text>
-    <text x="1116" y="860" text-anchor="middle" font-size="10.5" fill="#64748b">Isolated inside Notification Service</text>
-  </g>
+    <g filter="url(#cardShadow)">
+      <rect x="40" y="638" width="1040" height="86" rx="14" fill="url(#heroGrad)" stroke="#D97706" stroke-width="2"/>
+      <rect x="64" y="659" width="44" height="44" rx="9" fill="#2B200C"/><g transform="translate(73.7,668.7) scale(1.027)" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g>
+      <text x="124" y="676" font-size="16" font-weight="700" fill="#F8FAFC">Apache Kafka Event Backbone + Schema Registry (Avro / JSON)</text>
+      <text x="124" y="698" font-size="11.5" fill="#CBD5E1">Mandatory Debezium CDC Outbox  ·  orderId / productId Partitioning  ·  Retry &amp; Dead-Letter Topics (*.dlt)  ·  mTLS ACLs</text>
+    </g>
 </svg>
