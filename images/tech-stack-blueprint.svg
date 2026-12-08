@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="s" x="-3%" y="-3%" width="106%" height="106%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="780" fill="#f8fafc" rx="12"/>
+  <rect x="14" y="14" width="1252" height="752" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">End-to-End Architecture &amp; Technology Stack Blueprint</text>
+  <text x="640" y="69" text-anchor="middle" font-size="12.5" fill="#64748b">7-Layer Production Stack Aligned with ADR-001 through ADR-008 &amp; ISO/IEC/IEEE 29148 SRS v3.2</text>
+
+  <!-- LAYER 1: CLIENT & EDGE CDN -->
+  <g filter="url(#s)">
+    <rect x="36" y="92" width="1208" height="76" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect x="36" y="92" width="218" height="76" rx="8" fill="#1e3a8a"/>
+    <text x="145" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L1 · FRONTEND &amp; EDGE</text>
+    <text x="145" y="145" text-anchor="middle" font-size="10" fill="#93c5fd">Presentation &amp; Static CDN</text>
+
+    <rect x="272" y="106" width="290" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="417" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Next.js 15 + React 19 (TypeScript)</text>
+    <text x="417" y="144" text-anchor="middle" font-size="10" fill="#475569">Storefront &amp; Admin Portal · Tailwind CSS</text>
+
+    <rect x="580" y="106" width="308" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="734" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">CloudFront / Cloudflare Edge CDN</text>
+    <text x="734" y="144" text-anchor="middle" font-size="10" fill="#475569">Global Media Cache (~15ms) · WAF &amp; DDoS</text>
+
+    <rect x="906" y="106" width="320" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="1066" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Provider-Hosted Payment Fields</text>
+    <text x="1066" y="144" text-anchor="middle" font-size="10" fill="#475569">Stripe / Adyen Elements (Minimized PCI Scope)</text>
+  </g>
+
+  <!-- LAYER 2: API GATEWAY / BFF -->
+  <g filter="url(#s)">
+    <rect x="36" y="182" width="1208" height="76" rx="8" fill="#0f172a" stroke="#0284c7" stroke-width="1.8"/>
+    <rect x="36" y="182" width="218" height="76" rx="8" fill="#0284c7"/>
+    <text x="145" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L2 · API GATEWAY</text>
+    <text x="145" y="235" text-anchor="middle" font-size="10" fill="#e0f2fe">Zero-Trust Edge (ADR-006)</text>
+
+    <rect x="272" y="196" width="290" height="48" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+    <text x="417" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Kong / Envoy API Gateway</text>
+    <text x="417" y="234" text-anchor="middle" font-size="10" fill="#94a3b8">TLS 1.3 · /storefront, /admin, /webhooks</text>
+
+    <rect x="580" y="196" width="308" height="48" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+    <text x="734" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Local JWKS JWT &amp; Coarse RBAC</text>
+    <text x="734" y="234" text-anchor="middle" font-size="10" fill="#94a3b8">Asymmetric RS256/EdDSA · Zero Auth SPOF</text>
+
+    <rect x="906" y="196" width="320" height="48" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+    <text x="1066" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Redis Rate Limit &amp; Idempotency</text>
+    <text x="1066" y="234" text-anchor="middle" font-size="10" fill="#94a3b8">Atomic Lua Token-Bucket · X-Correlation-ID</text>
+  </g>
+
+  <!-- LAYER 3: MICROSERVICES RUNTIME -->
+  <g filter="url(#s)">
+    <rect x="36" y="272" width="1208" height="82" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+    <rect x="36" y="272" width="218" height="82" rx="8" fill="#15803d"/>
+    <text x="145" y="307" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L3 · MICROSERVICES</text>
+    <text x="145" y="327" text-anchor="middle" font-size="10" fill="#bbf7d0">11 Logical Services (Ph 1→2)</text>
+
+    <rect x="272" y="286" width="290" height="54" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="417" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Node.js (NestJS / TS) or Java 21</text>
+    <text x="417" y="326" text-anchor="middle" font-size="10" fill="#475569">Storefront, Cart, Catalog, Promo, Notify</text>
+
+    <rect x="580" y="286" width="308" height="54" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="734" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Spring Boot 3 / Go (High-ACID Core)</text>
+    <text x="734" y="326" text-anchor="middle" font-size="10" fill="#475569">Order Saga, Inventory Locking, Payment Adapter</text>
+
+    <rect x="906" y="286" width="320" height="54" rx="6" fill="#ffffff" stroke="#86efac"/>
+    <text x="1066" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">OpenAPI 3.1 · gRPC/mTLS · Resilience4j</text>
+    <text x="1066" y="326" text-anchor="middle" font-size="10" fill="#475569">Circuit Breaker, Bulkhead, Strict Zod/DTO Val</text>
+  </g>
+
+  <!-- LAYER 4: EVENT STREAMING & CDC -->
+  <g filter="url(#s)">
+    <rect x="36" y="368" width="1208" height="76" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="36" y="368" width="218" height="76" rx="8" fill="#b45309"/>
+    <text x="145" y="401" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L4 · EVENT STREAMING</text>
+    <text x="145" y="421" text-anchor="middle" font-size="10" fill="#fde68a">Async Backbone (ADR-002)</text>
+
+    <rect x="272" y="382" width="290" height="48" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text x="417" y="403" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Apache Kafka (KRaft / Managed)</text>
+    <text x="417" y="420" text-anchor="middle" font-size="10" fill="#475569">orderId Partitioning · Retry &amp; *.dlt Topics</text>
+
+    <rect x="580" y="382" width="308" height="48" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text x="734" y="403" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Debezium CDC (Outbox Relay)</text>
+    <text x="734" y="420" text-anchor="middle" font-size="10" fill="#475569">Streams PostgreSQL WAL · Zero Dual-Write</text>
+
+    <rect x="906" y="382" width="320" height="48" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text x="1066" y="403" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Schema Registry (Avro / JSON)</text>
+    <text x="1066" y="420" text-anchor="middle" font-size="10" fill="#475569">BACKWARD Compatibility · mTLS Topic ACLs</text>
+  </g>
+
+  <!-- LAYER 5: POLYGLOT DATA & CACHING -->
+  <g filter="url(#s)">
+    <rect x="36" y="458" width="1208" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+    <rect x="36" y="458" width="218" height="82" rx="8" fill="#991b1b"/>
+    <text x="145" y="493" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L5 · DATA &amp; CACHING</text>
+    <text x="145" y="513" text-anchor="middle" font-size="10" fill="#fecaca">Polyglot DBs (ADR-007)</text>
+
+    <rect x="272" y="472" width="222" height="54" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="383" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">PostgreSQL 16+</text>
+    <text x="383" y="512" text-anchor="middle" font-size="9.8" fill="#475569">ACID Core · OCC · PITR WAL</text>
+
+    <rect x="508" y="472" width="222" height="54" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="619" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Redis 7+ Cluster</text>
+    <text x="619" y="512" text-anchor="middle" font-size="9.8" fill="#475569">L3 Cache · Cart · Anti-Stampede</text>
+
+    <rect x="744" y="472" width="226" height="54" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="857" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">OpenSearch + S3</text>
+    <text x="857" y="512" text-anchor="middle" font-size="9.8" fill="#475569">CQRS Search · Media &amp; WORM</text>
+
+    <rect x="984" y="472" width="242" height="54" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="1105" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">ClickHouse (OLAP)</text>
+    <text x="1105" y="512" text-anchor="middle" font-size="9.8" fill="#475569">Isolated Sales &amp; Ops Analytics</text>
+  </g>
+
+  <!-- LAYER 6: SECURITY, IDENTITY & PRIVACY -->
+  <g filter="url(#s)">
+    <rect x="36" y="554" width="1208" height="76" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <rect x="36" y="554" width="218" height="76" rx="8" fill="#5b21b6"/>
+    <text x="145" y="587" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L6 · SECURITY &amp; KMS</text>
+    <text x="145" y="607" text-anchor="middle" font-size="10" fill="#ddd6fe">Zero-Trust &amp; GDPR</text>
+
+    <rect x="272" y="568" width="290" height="48" rx="6" fill="#ffffff" stroke="#c4b5fd"/>
+    <text x="417" y="589" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Keycloak / OIDC Identity Provider</text>
+    <text x="417" y="606" text-anchor="middle" font-size="10" fill="#475569">4-Role RBAC · MFA · Refresh Rotation</text>
+
+    <rect x="580" y="568" width="308" height="48" rx="6" fill="#ffffff" stroke="#c4b5fd"/>
+    <text x="734" y="589" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">HashiCorp Vault / Cloud KMS</text>
+    <text x="734" y="606" text-anchor="middle" font-size="10" fill="#475569">Secrets Injection · GDPR Crypto-Shredding</text>
+
+    <rect x="906" y="568" width="320" height="48" rx="6" fill="#ffffff" stroke="#c4b5fd"/>
+    <text x="1066" y="589" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Linkerd / Istio Service Mesh</text>
+    <text x="1066" y="606" text-anchor="middle" font-size="10" fill="#475569">Automatic Internal mTLS · Zero-Trust Policies</text>
+  </g>
+
+  <!-- LAYER 7: OBSERVABILITY & DEVSECOPS CI/CD -->
+  <g filter="url(#s)">
+    <rect x="36" y="644" width="1208" height="96" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <rect x="36" y="644" width="218" height="96" rx="8" fill="#334155"/>
+    <text x="145" y="684" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L7 · OBSERVABILITY</text>
+    <text x="145" y="704" text-anchor="middle" font-size="10" fill="#cbd5e1">&amp; DevSecOps (ADR-008)</text>
+
+    <rect x="272" y="660" width="290" height="64" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="417" y="682" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">OpenTelemetry + Grafana Stack</text>
+    <text x="417" y="700" text-anchor="middle" font-size="10" fill="#475569">Prometheus (RED/USE) · Tempo (Traces)</text>
+    <text x="417" y="715" text-anchor="middle" font-size="10" fill="#475569">Loki (JSON Logs) · P1 Saga/DLT Alerts</text>
+
+    <rect x="580" y="660" width="308" height="64" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="734" y="682" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Docker + Kubernetes (Multi-AZ)</text>
+    <text x="734" y="700" text-anchor="middle" font-size="10" fill="#475569">Canary Releases · HPA Autoscaling</text>
+    <text x="734" y="715" text-anchor="middle" font-size="10" fill="#475569">Terraform IaC · Flyway Expand-Contract</text>
+
+    <rect x="906" y="660" width="320" height="64" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="1066" y="682" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">GitHub Actions Quality Gates</text>
+    <text x="1066" y="700" text-anchor="middle" font-size="10" fill="#475569">Testcontainers · Pact Contracts · Schema CI</text>
+    <text x="1066" y="715" text-anchor="middle" font-size="10" fill="#475569">k6 Load Tests · Chaos Drills · Trivy SAST</text>
+  </g>
+</svg>

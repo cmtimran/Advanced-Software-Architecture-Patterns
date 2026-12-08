@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This repository documents the **ISO/IEC/IEEE 29148:2018** Software Requirements Specification (**SRS v3.2**), **8 Accepted Architecture Decision Records (ADR-001–ADR-008)**, comparative architectural pattern trade-off analysis, API/Kafka event contracts, 5 visual architecture diagrams, and an executive **13-slide presentation deck** for a production-grade **E-Commerce System**.
+This repository documents the **ISO/IEC/IEEE 29148:2018** Software Requirements Specification (**SRS v3.2**), **8 Accepted Architecture Decision Records (ADR-001–ADR-008)**, full **7-Layer Technology Stack**, comparative architectural pattern trade-off analysis, API/Kafka event contracts, **7 custom vector SVG diagrams**, and an executive **13-slide presentation deck** for a production-grade **E-Commerce System**.
 
 ### Why This Architecture Wins (Summary)
 
@@ -25,8 +25,9 @@ Our **Hybrid Architecture** eliminates every individual weakness:
 | [Software Requirements Specification (SRS v3.2)](./Software%20Requirements%20Specification.md) | **Baseline v3.2** | ISO/IEC/IEEE 29148:2018, List of Figures (10 Figures), MoSCoW, RBAC Matrix, QAS, Verification Plan, ERD & RTM |
 | [Architecture Presentation Deck (13 Slides)](./E-Commerce%20System%20Architecture%20Patterns.pptx) | **Final Deck** | Minimalist executive PPTX covering Pattern Trade-Offs, 11 Services, Saga, State Machines, DBs, Caching & Zero-Trust |
 | [Architecture Rationale (Patterns, DB & Caching)](./docs/architecture-rationale.md) | **Current** | 5-pattern trade-off scoring, Polyglot DB rationale, 4-Layer Redis/CDN caching & Never-Cache Zones |
+| [Architecture & Technology Stack](./docs/tech-stack.md) | **Current** | Complete 7-layer production stack, service-to-stack matrix, and Local → Staging → Multi-AZ K8s topology |
 | [API & Kafka Event Contract Catalog](./docs/api-and-event-contracts.md) | **Current** | REST response envelopes, external endpoint catalog, Kafka topic specs, partition keys & retry/DLT policies |
-| [Architecture Diagrams (C4, EDA, Caching & Saga)](./docs/architecture-diagrams.md) | **Current** | All 5 production SVG diagrams + GitHub-native Mermaid models |
+| [Architecture Diagrams (C4, Lifecycles, EDA, Caching & Stack)](./docs/architecture-diagrams.md) | **Current** | All 7 production SVG diagrams + GitHub-native Mermaid models |
 | [ADR-001: Use Microservices Architecture](./adrs/ADR-001.md) | **Accepted** | 11 logical business services + Phase 1 (4-unit) to Phase 2 (11-service) deployment strategy |
 | [ADR-002: Adopt Event-Driven Communication](./adrs/ADR-002.md) | **Accepted** | Apache Kafka + Schema Registry, mandatory Transactional Outbox, PII minimization |
 | [ADR-003: Define Business Service Boundaries](./adrs/ADR-003.md) | **Accepted** | Authoritative data ownership (base Price, Media, CQRS, Promotion rollback, separated Audit vs Reporting) |
@@ -62,22 +63,31 @@ Our **Hybrid Architecture** eliminates every individual weakness:
 
 ---
 
-## 4. Database & Caching Quick Reference Matrix
+## 4. End-to-End Architecture & Technology Stack
 
-| Layer / Domain | Technology | Role & Why Selected |
+Full rationale, alternatives evaluated, and per-service stack mapping are documented in **[Architecture & Technology Stack](./docs/tech-stack.md)**.
+
+![End-to-End Architecture and Technology Stack Blueprint](./images/tech-stack-blueprint.svg)
+
+| Stack Layer | Chosen Technologies | Core Architectural Purpose |
 |---|---|---|
-| **Core Transactional Services** *(Order, Payment, Inventory, Promo, User, Catalog Write, Shipping, Notification)* | **PostgreSQL 16+** *(Database-per-Service)* | Strict ACID, `SELECT FOR UPDATE` / OCC (`version`), atomic `available >= qty` (0% oversell), Debezium WAL Outbox CDC |
-| **Catalog Search & Filter (CQRS)** | **OpenSearch / Elasticsearch** | Sub-100ms full-text search, facets & sorting joining Product + Stock Badge + Promo async (zero distributed joins) |
-| **L3 Cache, Cart, Rate Limit & Idempotency** | **Redis 7+ Cluster** | `< 2ms` latency, `HASH` carts + TTL, Atomic Lua Token-Bucket rate limiting, Single-Flight anti-stampede defense |
-| **L1 Media & Static Assets** | **S3 Object Storage + Edge CDN** | Validated product images via pre-signed URLs; zero binary load on backend pods |
-| **Immutable Audit Trail** | **Append-Only PostgreSQL + S3 Object Lock** | Tamper-evident WORM compliance (SRS FR-10.7) paired with KMS Crypto-Shredding for GDPR erasure |
-| **Operational BI & Sales Reports** | **ClickHouse / Isolated OLAP Store** | Fast columnar sales/inventory aggregations with zero query load on live checkout PostgreSQL |
-| **Event Backbone** | **Apache Kafka + Schema Registry** | Partition-key ordering (`orderId`/`productId`), durable log replay, `BACKWARD` schema governance, Retry/DLT topics |
+| **L1 · Frontend & Edge** | **Next.js 15 / React 19 (TypeScript)** · Tailwind CSS · **CloudFront / Cloudflare CDN** | Responsive Storefront & Admin Portal; ~15ms edge media delivery; provider-hosted PCI-minimized payment fields |
+| **L2 · API Gateway / BFF** | **Kong / Envoy** · TLS 1.3 · Local JWKS · Redis Rate Limit | Single zero-trust perimeter (`/storefront`, `/admin`, `/webhooks`), `Idempotency-Key`, zero auth SPOF ([ADR-006](./adrs/ADR-006.md)) |
+| **L3 · Microservices (11)** | **NestJS (Node.js 22 / TS)** · **Spring Boot 3 (Java 21) / Go** · OpenAPI 3.1 · gRPC/mTLS | Domain autonomy & Phase 1 (4 units) → Phase 2 (11 services) rollout; Resilience4j Circuit Breakers & Bulkheads ([ADR-001](./adrs/ADR-001.md)) |
+| **L4 · Event Streaming** | **Apache Kafka (KRaft)** · **Debezium CDC** · **Schema Registry (Avro/JSON)** | Mandatory Transactional Outbox (zero dual-writes), `orderId` ordering, `BACKWARD` schema checks, Retry/DLT ([ADR-002](./adrs/ADR-002.md)) |
+| **L5 · Polyglot DB & Cache** | **PostgreSQL 16+** · **Redis 7+ Cluster** · **OpenSearch** · **S3 + Object Lock** · **ClickHouse** | ACID zero-oversell core, `< 2ms` Cart/L3 Cache, `< 100ms` CQRS search, immutable WORM Audit, isolated OLAP BI ([ADR-007](./adrs/ADR-007.md)) |
+| **L6 · Security & Privacy** | **Keycloak / OIDC (`RS256`/`EdDSA`)** · **Vault / Cloud KMS** · **Linkerd / Istio mTLS** | 4-role RBAC + IDOR checks, encrypted internal hops, per-user KMS Crypto-Shredding for GDPR erasure ([ADR-006](./adrs/ADR-006.md)) |
+| **L7 · Observability & CI/CD** | **OpenTelemetry** (Prometheus, Tempo, Loki) · **Docker / Kubernetes** · **GitHub Actions** · **Flyway** | W3C tracing across HTTP + Kafka, P1 Saga/DLT alerts, Canary releases, Expand-Contract DB migrations, k6/Chaos CI ([ADR-008](./adrs/ADR-008.md)) |
 
 ---
 
-## 5. Unified Lifecycle State Models
+## 5. Unified Domain Lifecycle Diagrams
 
-- **Canonical 10-State Order Machine (SRS v3.0 & ADR-005):** `PENDING` → `AWAITING_PAYMENT` → `CONFIRMED` → `PROCESSING` → `SHIPPED` → `DELIVERED` → `COMPLETED` *(Compensation/Recovery: `CANCELLATION_PENDING` → `CANCELLED`, and `COMPENSATION_REQUIRED`)*.
-- **Payment States (ADR-004):** `CREATED` → `PENDING` → `AUTHORIZED` / `SUCCEEDED` / `FAILED` / `CANCELLED` / `VOIDED` *(with independent `PARTIALLY_REFUNDED` / `REFUNDED` tracking)*.
-- **Inventory Reservation States (ADR-005):** `AVAILABLE` → `RESERVED` (TTL) → `COMMITTED` (on `OrderConfirmed`) or `RELEASED` / `EXPIRED`.
+Every critical domain state transition is modeled explicitly, guarded by Optimistic Concurrency Control (`version`), signed webhooks, TTL sweeps, and idempotent Saga compensations ([ADR-004](./adrs/ADR-004.md), [ADR-005](./adrs/ADR-005.md)):
+
+![Unified Domain Lifecycle State Models](./images/system-lifecycles.svg)
+
+- **Order Lifecycle (10 States — ADR-005):** `PENDING` → `AWAITING_PAYMENT` → `CONFIRMED` → `PROCESSING` → `SHIPPED` → `DELIVERED` → `COMPLETED` *(Failure / Recovery: `CANCELLATION_PENDING` → `CANCELLED`, and `COMPENSATION_REQUIRED`)*.
+- **Payment & Refund Lifecycle (ADR-004):** `CREATED` → `PENDING` → `AUTHORIZED` → `SUCCEEDED` → `PARTIALLY_REFUNDED` / `REFUNDED` *(Non-captured: `FAILED`, `CANCELLED`, `VOIDED` — verified strictly via signed provider webhooks)*.
+- **Inventory Reservation Lifecycle (ADR-005):** `AVAILABLE` → `RESERVED` *(15m TTL, atomic `available >= qty`)* → `COMMITTED` *(on `OrderConfirmed`)* or `RELEASED` / `EXPIRED` → back to `AVAILABLE`.
+- **Shipment & Promotion Quota Lifecycles (ADR-003 & ADR-005):** Shipments trigger **only after `OrderConfirmed`** (`CREATED → DISPATCHED → DELIVERED`); promotion caps reserve atomically (`QUOTA_RESERVED → REDEEMED`) and roll back (`QUOTA_RELEASED`) on payment failure.

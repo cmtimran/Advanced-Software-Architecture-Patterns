@@ -135,7 +135,11 @@ sequenceDiagram
 
 ---
 
-## 4. Canonical 10-State Order State Machine (SRS v2.0 & ADR-005)
+## 4. Unified Domain Lifecycle State Models (SRS v3.2, ADR-004 & ADR-005)
+
+![Unified Domain Lifecycle State Models](../images/system-lifecycles.svg)
+
+### 4.1 Canonical 10-State Order State Machine (ADR-005)
 
 ```mermaid
 stateDiagram-v2
@@ -163,6 +167,49 @@ stateDiagram-v2
     CANCELLED --> COMPENSATION_REQUIRED : Late Payment Auto-Refund Failed
     COMPENSATION_REQUIRED --> CANCELLED : Audited Operator Recovery
     COMPENSATION_REQUIRED --> CONFIRMED : Audited Operator Recovery
+```
+
+### 4.2 Payment & Refund Lifecycle State Machine (ADR-004)
+
+```mermaid
+stateDiagram-v2
+    [*] --> CREATED : Initiate Payment (Idempotency Key)
+    CREATED --> PENDING : Provider Session Created
+    PENDING --> AUTHORIZED : Provider Authorized (2-Step Capture)
+    PENDING --> SUCCEEDED : Signed Webhook Confirmed
+    PENDING --> FAILED : Declined / Expired
+    PENDING --> CANCELLED : Customer Cancelled
+
+    AUTHORIZED --> SUCCEEDED : Capture Confirmed
+    AUTHORIZED --> VOIDED : Auth Voided (Order Cancelled)
+
+    SUCCEEDED --> PARTIALLY_REFUNDED : Partial Refund Completed
+    SUCCEEDED --> REFUNDED : Full / Late-Webhook Auto-Refund
+    PARTIALLY_REFUNDED --> REFUNDED : Remaining Refund Completed
+```
+
+### 4.3 Inventory Reservation Lifecycle State Machine (ADR-005)
+
+```mermaid
+stateDiagram-v2
+    [*] --> AVAILABLE : Initial Sellable Stock
+    AVAILABLE --> RESERVED : Atomic Reservation (available >= qty, 15m TTL)
+    RESERVED --> COMMITTED : OrderConfirmed (Permanent Stock Deduction)
+    RESERVED --> RELEASED : PaymentFailed / Order Cancelled
+    RESERVED --> EXPIRED : 15m TTL Sweep (Unpaid Order)
+    RELEASED --> AVAILABLE : Stock Returned to Sellable Pool
+    EXPIRED --> AVAILABLE : Stock Returned to Sellable Pool
+```
+
+### 4.4 Shipment & Promotion Quota Lifecycles (ADR-003 & ADR-005)
+
+```mermaid
+stateDiagram-v2
+    [*] --> CREATED : OrderConfirmed Received
+    CREATED --> DISPATCHED : Carrier Pickup (ShipmentDispatched)
+    DISPATCHED --> DELIVERED : Carrier Signed Webhook (ShipmentDelivered)
+    DISPATCHED --> DELIVERY_FAILED : Carrier Exception / Return
+    DELIVERED --> [*]
 ```
 
 ---
@@ -208,3 +255,9 @@ flowchart LR
 ## 7. Multi-Layer Caching & Polyglot Data Architecture (ADR-007)
 
 ![Multi-Layer Caching and Polyglot Data Architecture](../images/caching-and-data-architecture.svg)
+
+---
+
+## 8. End-to-End Architecture & Technology Stack Blueprint
+
+![End-to-End Architecture and Technology Stack Blueprint](../images/tech-stack-blueprint.svg)
